@@ -1,0 +1,4208 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>  ثالث متوسط الموسوعة المدرسية - اجتماعيات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            transition: all 0.5s ease-in-out;
+            background-color: #161b22;
+        }
+        .stage-silver {
+            background-color: #c0c0c0;
+            color: #000;
+        }
+        .stage-silver .btn-option, .stage-silver .timer {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+        .stage-gold {
+            background-color: #ffd700;
+            color: #000;
+        }
+        .stage-gold .btn-option, .stage-gold .timer {
+            background-color: #ffe87c;
+            color: #000;
+        }
+        .stage-diamond {
+            background-color: #b9f2ff;
+            color: #000;
+        }
+        .stage-diamond .btn-option, .stage-diamond .timer {
+            background-color: #e0faff;
+            color: #000;
+        }
+        .btn-start, .btn-restart, .btn-back, .btn-undo {
+            padding: 1rem 2.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            background-color: #238636;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .btn-start:disabled, .btn-undo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-start:hover:not(:disabled), .btn-restart:hover, .btn-back:hover, .btn-undo:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-option {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            border: 2px solid #555;
+            text-align: right;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+            background-color: #21262d;
+            color: #c9d1d9;
+        }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            border-color: #8b949e;
+        }
+        .correct {
+            background-color: #238636 !important;
+            color: #fff !important;
+        }
+        .incorrect {
+            background-color: #da3633 !important;
+            color: #fff !important;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.5s;
+        }
+        .stage-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .info-item {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .sound-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: #21262d;
+            border: 2px solid #30363d;
+            color: #c9d1d9;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .json-input-container {
+            margin-top: 1.5rem;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background-color: #21262d;
+        }
+        .json-input-container label {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 20;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: #161b22;
+            margin: 15% auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        .chapter-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        .chapter-card-1 { background-color: #fca5a5; }
+        .chapter-card-2 { background-color: #fed7aa; }
+        .chapter-card-3 { background-color: #fde68a; }
+        .chapter-card-4 { background-color: #d9f99d; }
+        .chapter-card-5 { background-color: #a7f3d0; }
+        .chapter-card-6 { background-color: #bae6fd; }
+        .chapter-card-7 { background-color: #bfdbfe; }
+        .chapter-card-8 { background-color: #c4b5fd; }
+        .chapter-card-9 { background-color: #e9d5ff; }
+        .chapter-card-10 { background-color: #fbcfe8; }
+        .intro-text-silver {
+            color: #d1d5db;
+            font-weight: normal;
+        }
+        .intro-desc-silver {
+            color: #fcd34d;
+            font-weight: 700;
+        }
+        .puzzle-container {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1rem;
+        }
+        .puzzle-question {
+            background-color: #374151;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .puzzle-answer-box {
+            height: 4rem;
+            font-size: 1.5rem;
+            background-color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            text-align: right;
+            color: #000000;
+            outline: none;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        .puzzle-answer-box:focus {
+            border-color: #4299e1;
+        }
+        .check-btn {
+            background-color: #f6ad55;
+            color: #fff;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .check-btn:hover {
+            background-color: #dd6b20;
+        }
+        .status-box {
+            background-color: #90cdf4;
+            color: #2d3748;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        .letter-btn {
+            background-color: #4ade80;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: transform 0.1s, opacity 0.5s;
+            min-width: 60px;
+        }
+        .letter-btn:hover {
+            transform: scale(1.05);
+        }
+        .letter-btn.used {
+            opacity: 0.0;
+            pointer-events: none;
+        }
+        .segments-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+        .space-btn {
+            background-color: #a0aec0;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.2s;
+        }
+        .space-btn:hover {
+            background-color: #718096;
+        }
+        .millionaire-container {
+            background: linear-gradient(to bottom, #001f3f, #000d1a);
+            color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 20px rgba(0, 128, 255, 0.5);
+            width: 100%;
+            text-align: center;
+        }
+        .millionaire-question-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .millionaire-option-btn {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.2rem;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .millionaire-option-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        .millionaire-options.correct { background-color: #238636; border-color: #238636; }
+        .millionaire-options.incorrect { background-color: #da3633; border-color: #da3633; }
+        .millionaire-options-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+        .millionaire-level-list {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-family: 'Tajawal', sans-serif;
+            margin-top: 1rem;
+            list-style: none;
+            padding: 0;
+        }
+        .millionaire-level-list li {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            width: 150px;
+            text-align: right;
+        }
+        .millionaire-level-list li.current {
+            background-color: #ffd700;
+            color: #000;
+            font-weight: bold;
+        }
+        .millionaire-help-icon {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .millionaire-help-icon:hover {
+            transform: scale(1.1);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-help-icon.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <audio id="sound-correct" src="https://c.top4top.io/m_35291r2sw1.mp3" preload="auto"></audio>
+    <audio id="sound-incorrect" src="https://d.top4top.io/m_3529ezyds2.mp3" preload="auto"></audio>
+    <audio id="sound-transition" src="https://f.top4top.io/m_35293slse1.mp3" preload="auto"></audio>
+    <button id="sound-toggle-btn" class="sound-btn">إيقاف الصوت</button>
+
+    <div id="app" class="container">
+        <!-- Main content will be dynamically generated here -->
+    </div>
+
+    <!-- Modal for messages -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="hideMessageModal()">&times;</span>
+            <p id="modalMessage" class="text-xl"></p>
+        </div>
+    </div>
+    
+    <!-- Modal for surprise content -->
+    <div id="surpriseModal" class="modal">
+        <div class="modal-content text-white">
+            <span class="close-btn" onclick="hideSurpriseModal()">&times;</span>
+            <div id="surpriseContent" class="text-xl text-center"></div>
+        </div>
+    </div>
+
+    <!-- Modal for lifelines -->
+    <div id="lifelineModal" class="modal">
+        <div class="modal-content text-white text-right">
+            <span class="close-btn" onclick="hideLifelineModal()">&times;</span>
+            <h2 id="lifelineTitle" class="text-2xl font-bold mb-4"></h2>
+            <div id="lifelineBody" class="text-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const app = document.getElementById('app');
+            const soundCorrect = document.getElementById('sound-correct');
+            const soundIncorrect = document.getElementById('sound-incorrect');
+            const soundTransition = document.getElementById('sound-transition');
+            const soundToggleBtn = document.getElementById('sound-toggle-btn');
+            const messageModal = document.getElementById('messageModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const surpriseModal = document.getElementById('surpriseModal');
+            const surpriseContentEl = document.getElementById('surpriseContent');
+            const lifelineModal = document.getElementById('lifelineModal');
+            const lifelineTitle = document.getElementById('lifelineTitle');
+            const lifelineBody = document.getElementById('lifelineBody');
+            
+            let soundsEnabled = true;
+            let currentStage = 'silver';
+            let totalScore = 0;
+            let wrongAttempts = 0;
+            let questionsUsed = new Set();
+            let timerInterval;
+            let currentQuestionSet;
+            let encyclopediaQuestions = [];
+            let encyclopediaIndex = 0;
+            let currentTrueFalseQuestions = [];
+            let trueFalseIndex = 0;
+            let trueFalseScore = 0;
+            let puzzleQuestions = [];
+            let puzzleScore = 0;
+            let puzzleAnswers = [];
+            let answeredQuestionIndices = new Set();
+            let currentUsedButtons = [];
+            let puzzleLevel = 1;
+
+            let millionaireQuestions = [];
+            let millionaireQuestionIndex = 0;
+            let millionaireCurrentAmount = 0;
+            let safeAmount = 0;
+            let used5050 = false;
+            let usedCallFriend = false;
+            let usedAudience = false;
+            let isQuestionLocked = false;
+
+            const millionaireAmounts = [
+                "100", "200", "300", "500", "1,000",
+                "2,000", "4,000", "8,000", "16,000", "32,000",
+                "64,000", "125,000", "250,000", "500,000", "1,000,000"
+            ];
+
+            const surpriseContent = [
+                { type: "fact", content: "قلب الروبيان يقع في رأسه." },
+                { type: "joke", content: "لماذا لم يذهب الكرسي إلى المدرسة؟ لأنه كرسي وكسول! 😂" },
+                { type: "image", content: "اكتشف روعة الفضاء، فالمعرفة لا حدود لها.", image: "https://i.ibb.co/6P01J2F/space.png" },
+                { type: "fact", content: "الفيل هو الحيوان الوحيد الذي لا يستطيع القفز." },
+                { type: "joke", content: "ماذا قال البحر عندما رأى البحر الآخر؟ لا شيء، فقط لوّح له بيديه. 👋" },
+                { type: "image", content: "لكل مشكلة حل، كن مبتكراً.", image: "https://i.ibb.co/YyY7y25/problem-solution.png" },
+                { type: "fact", content: "يوجد أكثر من 1,400 نوع من الخفافيش في العالم." },
+                { type: "joke", content: "ماذا تفعل النملة عندما تضعف؟ تأخذ فيتامين نون." },
+                { type: "story", title: "قصة مضحكة", content: "كان الأستاذ يشرح لطلابه كيف أن الوراثة تحدد شكل الإنسان، فقال: 'ألا ترون يا أولاد أنكم تشبهون آباءكم؟' صرخ أحد التلاميذ: 'يا أستاذ، أبي أصلع!' فضحك الجميع." },
+                { type: "story", title: "قصة واقعية", content: "تحدث قصة حقيقية عن عامل نظافة في إحدى الدول الفقيرة، كان يعمل بجد طوال حياته ليدخر المال. في يوم من الأيام، وجد حقيبة مليئة بالذهب والمجوهرات، ولكنه لم يتردد في تسليمها للشرطة. بعدها بفترة، عاد صاحب الحقيبة الغني وشكره وأعطاه مكافأة كبيرة غيرت حياته وحياة عائلته." },
+                { type: "image", content: "ابتسم فالحياة أجمل بابتسامتك.", image: "https://i.ibb.co/3s6xW1T/happy.png" }
+            ];
+            let usedSurpriseContentIndices = new Set();
+
+            const stages = {
+                silver: {
+                    title: "المرحلة الفضية",
+                    points: 50,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-silver'
+                },
+                gold: {
+                    title: "المرحلة الذهبية",
+                    points: 100,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-gold'
+                },
+                diamond: {
+                    title: "المرحلة الماسية",
+                    points: 200,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-diamond'
+                }
+            };
+
+            const chapters = [
+                { id: 1, name: "الفصل الأول", color: "fca5a5" },
+                { id: 2, name: "الفصل الثاني", color: "fed7aa" },
+                { id: 3, name: "الفصل الثالث", color: "fde68a" },
+                { id: 4, name: "الفصل الرابع", color: "d9f99d" },
+                { id: 5, name: "الفصل الخامس", color: "a7f3d0" },
+                { id: 6, name: "الفصل السادس", color: "bae6fd" },
+                
+            ];
+            // بداية الأسئلة الافتراضية
+            const defaultQuestions = [
+                // بداية أسئلة الفصل الأول
+                {
+                    id: 1,
+                     
+ 
+  "silver": [
+    {
+      "q": "أين يقع العراق بالنسبة لقارة آسيا؟",
+      "options": ["الشمال الشرقي", "الجنوب الغربي", "الجنوب الشرقي", "الشمال الغربي"],
+      "correct": "الجنوب الغربي"
+    },
+    {
+      "q": "ما هي النسبة المئوية لمساحة البحار والمحيطات من مساحة الكرة الأرضية؟",
+      "options": ["29.3%", "70.7%", "50.5%", "80.2%"],
+      "correct": "70.7%"
+    },
+    {
+      "q": "ما هو الامتداد العرضي للعراق بين دائرتي العرض؟",
+      "options": ["29-37 شمالاً", "30-40 شمالاً", "25-35 شمالاً", "20-30 شمالاً"],
+      "correct": "29-37 شمالاً"
+    },
+    {
+      "q": "ما هي الدولة التي تحد العراق من الشمال؟",
+      "options": ["إيران", "سوريا", "تركيا", "الكويت"],
+      "correct": "تركيا"
+    },
+    {
+      "q": "ما هي الدولة التي تحد العراق من الشرق؟",
+      "options": ["تركيا", "سوريا", "إيران", "الأردن"],
+      "correct": "إيران"
+    },
+    {
+      "q": "ما هي الحدود الطبيعية التي تفصل العراق عن إيران؟",
+      "options": ["نهر الفرات", "صحراء", "جبال طوروس وزاكروس", "خليج"],
+      "correct": "جبال طوروس وزاكروس"
+    },
+    {
+      "q": "كم تبلغ أطول الحدود البرية للعراق؟",
+      "options": ["5000 كم", "3462 كم", "2500 كم", "4000 كم"],
+      "correct": "3462 كم"
+    },
+    {
+      "q": "ما هي النسبة المئوية لطول الحدود مع إيران؟",
+      "options": ["23.5%", "57.5%", "17.4%", "11%"],
+      "correct": "57.5%"
+    },
+    {
+      "q": "كم تبلغ الحدود البحرية للعراق؟",
+      "options": ["100 كم", "60 كم", "200 كم", "50 كم"],
+      "correct": "60 كم"
+    },
+    {
+      "q": "ما هي المساحة التقريبية للعراق؟",
+      "options": ["435,052 كم²", "500,000 كم²", "300,000 كم²", "400,000 كم²"],
+      "correct": "435,052 كم²"
+    },
+    {
+      "q": "ما هو شكل العراق التقريبي؟",
+      "options": ["مستطيل", "مربع", "قريب من الدائري", "مثلث"],
+      "correct": "قريب من الدائري"
+    },
+    {
+      "q": "ما هي أهمية موقع العاصمة بغداد؟",
+      "options": ["وقوعها على البحر", "وقوعها في الوسط", "قربها من الحدود", "ارتفاعها عن سطح البحر"],
+      "correct": "وقوعها في الوسط"
+    },
+    {
+      "q": "ما هي المنطقة التي تشكل القسم الشمالي والشمالي الشرقي من العراق؟",
+      "options": ["السهل الرسوبي", "الهضبة الصحراوية", "المنطقة الجبلية", "المنطقة المتموجة"],
+      "correct": "المنطقة الجبلية"
+    },
+    {
+      "q": "ما هي نسبة مساحة المنطقة الجبلية من مساحة العراق؟",
+      "options": ["6%", "15%", "24%", "55%"],
+      "correct": "6%"
+    },
+    {
+      "q": "ما هو أعلى قمة جبلية في العراق؟",
+      "options": ["جبل قنديل", "جبل هلكرد", "جبل سرمدان", "جبل بيخير"],
+      "correct": "جبل هلكرد"
+    },
+    {
+      "q": "ما هو ارتفاع جبل هلكرد؟",
+      "options": ["أكثر من 3600 م", "2100 م", "1400 م", "3000 م"],
+      "correct": "أكثر من 3600 م"
+    },
+    {
+      "q": "ما هي سلسلة الجبال التي يقع فيها جبل هلكرد؟",
+      "options": ["جبال حمرين", "جبال حصاروست", "جبال عقرة داغ", "جبال برانان"],
+      "correct": "جبال حصاروست"
+    },
+    {
+      "q": "ما هي مميزات المنطقة الجبلية؟",
+      "options": ["قلة الأمطار", "مصدر مهم للمياه", "ارتفاع درجات الحرارة", "قلة السكان"],
+      "correct": "مصدر مهم للمياه"
+    },
+    {
+      "q": "ما هي كمية الأمطار في المنطقة الجبلية؟",
+      "options": ["أقل من 250 ملم", "500 ملم", "أكثر من 1000 ملم", "750 ملم"],
+      "correct": "أكثر من 1000 ملم"
+    },
+    {
+      "q": "ما هي أمثلة السهول في المنطقة الجبلية؟",
+      "options": ["سهل الحويجة", "سهل أربيل", "سهل السندي (زاخو)", "سهل ديبكة"],
+      "correct": "سهل السندي (زاخو)"
+    },
+    {
+      "q": "ما هي أمثلة الهضاب في المنطقة الجبلية؟",
+      "options": ["هضبة كركوك", "هضبة الموصل", "هضبة بنجوين", "هضبة الحمادة"],
+      "correct": "هضبة بنجوين"
+    },
+    {
+      "q": "أين تقع المنطقة شبه الجبلية (المتموجة)؟",
+      "options": ["شمال المنطقة الجبلية", "جنوب المنطقة الجبلية", "غرب الهضبة الصحراوية", "شرق السهل الرسوبي"],
+      "correct": "جنوب المنطقة الجبلية"
+    },
+    {
+      "q": "ما هي نسبة مساحة المنطقة المتموجة؟",
+      "options": ["6%", "15%", "24%", "55%"],
+      "correct": "15%"
+    },
+    {
+      "q": "ما هو ارتفاع المنطقة المتموجة؟",
+      "options": ["100-1000 م", "200-1000 م", "0-200 م", "1000-2000 م"],
+      "correct": "200-1000 م"
+    },
+    {
+      "q": "ما هي أقسام المنطقة المتموجة؟",
+      "options": ["الجبال والتلال", "التلال والهضاب والسهول", "السهول والأهوار", "الهضاب والصحاري"],
+      "correct": "التلال والهضاب والسهول"
+    },
+    {
+      "q": "ما هي أمثلة تلال المنطقة المتموجة؟",
+      "options": ["تلال حمرين", "تلال كركوك", "تلال الموصل", "تلال البصرة"],
+      "correct": "تلال حمرين"
+    },
+    {
+      "q": "ما هي الهضبتان الرئيسيتان في المنطقة المتموجة؟",
+      "options": ["هضبة كركوك وهضبة الموصل", "هضبة بنجوين وهضبة بشدر", "هضبة الحمادة وهضبة الدبدبة", "هضبة النجف وهضبة كربلاء"],
+      "correct": "هضبة كركوك وهضبة الموصل"
+    },
+    {
+      "q": "ما الذي يفصل بين هضبة كركوك وهضبة الموصل؟",
+      "options": ["نهر دجلة", "سهل أربيل", "جبال حمرين", "وادي حوران"],
+      "correct": "سهل أربيل"
+    },
+    {
+      "q": "ما هي أمثلة سهول المنطقة المتموجة؟",
+      "options": ["سهل الحويجة", "سهل الأهوار", "سهل الرسوبي", "سهل الجزيرة"],
+      "correct": "سهل الحويجة"
+    },
+    {
+      "q": "ما هي نسبة مساحة السهل الرسوبي؟",
+      "options": ["6%", "15%", "24%", "55%"],
+      "correct": "24%"
+    },
+    {
+      "q": "ما هو شكل امتداد السهل الرسوبي؟",
+      "options": ["مثلث", "دائري", "مستطيل", "مربع"],
+      "correct": "مستطيل"
+    },
+    {
+      "q": "ما هي حدود السهل الرسوبي من الشمال؟",
+      "options": ["الخليج العربي", "الهضبة الصحراوية", "المنطقة شبه الجبلية", "جبال زاكروس"],
+      "correct": "المنطقة شبه الجبلية"
+    },
+    {
+      "q": "ما هي حدود السهل الرسوبي من الشرق؟",
+      "options": ["الهضبة الصحراوية", "المنطقة شبه الجبلية", "جبال زاكروس", "الخليج العربي"],
+      "correct": "جبال زاكروس"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي حدود السهل الرسوبي من الغرب؟",
+      "options": ["الخليج العربي", "الهضبة الصحراوية", "المنطقة شبه الجبلية", "جبال زاكروس"],
+      "correct": "الهضبة الصحراوية"
+    },
+    {
+      "q": "ما هي حدود السهل الرسوبي من الجنوب؟",
+      "options": ["الهضبة الصحراوية", "المنطقة شبه الجبلية", "جبال زاكروس", "الخليج العربي"],
+      "correct": "الخليج العربي"
+    },
+    {
+      "q": "كيف تكون السهل الرسوبي؟",
+      "options": ["بفعل البراكين", "بفعل الترسبات النهرية", "بفعل الرياح", "بفعل الحركات التكتونية"],
+      "correct": "بفعل الترسبات النهرية"
+    },
+    {
+      "q": "ما هي الأنهار التي ساهمت في تكوين السهل الرسوبي؟",
+      "options": ["دجلة والفرات فقط", "دجلة والفرات والكارون والكرخة", "دجلة والخابور فقط", "الفرات والديالى فقط"],
+      "correct": "دجلة والفرات والكارون والكرخة"
+    },
+    {
+      "q": "ما هي سمة السهل الرسوبي الرئيسية؟",
+      "options": ["ارتفاعه الشديد", "انحداره الكبير", "قلة انحداره وانبساطه", "وعورته"],
+      "correct": "قلة انحداره وانبساطه"
+    },
+    {
+      "q": "ما هو المدى الارتفاعي للسهل الرسوبي؟",
+      "options": ["0-100 م", "100-500 م", "500-1000 م", "1000-1500 م"],
+      "correct": "0-100 م"
+    },
+    {
+      "q": "ما هي المشكلة الرئيسية في السهل الرسوبي؟",
+      "options": ["الزلازل", "البراكين", "صعوبة تصريف المياه", "الانجراف"],
+      "correct": "صعوبة تصريف المياه"
+    },
+    {
+      "q": "ما هي المساحة التقريبية للأهوار والمستنقعات؟",
+      "options": ["أكثر من 20000 كم²", "5000 كم²", "10000 كم²", "30000 كم²"],
+      "correct": "أكثر من 20000 كم²"
+    },
+    {
+      "q": "ما هو الشكل الهندسي للأهوار؟",
+      "options": ["دائرة", "مربع", "مثلث", "مستطيل"],
+      "correct": "مثلث"
+    },
+    {
+      "q": "ما هي المدن التي تمثل رؤوس مثلث الأهوار؟",
+      "options": ["بغداد، البصرة، الموصل", "العمارة، الناصرية، البصرة", "كركوك، أربيل، السليمانية", "الرمادي، الفلوجة، كربلاء"],
+      "correct": "العمارة، الناصرية، البصرة"
+    },
+    {
+      "q": "متى تزداد مساحة الأهوار المغطاة بالمياه؟",
+      "options": ["في الصيف", "في الخريف", "في أواخر الشتاء والربيع", "على مدار السنة"],
+      "correct": "في أواخر الشتاء والربيع"
+    },
+    {
+      "q": "ما هي أهمية الأهوار؟",
+      "options": ["لا أهمية لها", "خزانات طبيعية للمياه ودرء الفيضانات", "مصدر للتلوث", "تعيق الزراعة"],
+      "correct": "خزانات طبيعية للمياه ودرء الفيضانات"
+    },
+    {
+      "q": "ما هي النباتات التي تنمو في الأهوار؟",
+      "options": ["الصبار فقط", "القصب والبردي", "أشجار البلوط", "الأعشاب الجافة"],
+      "correct": "القصب والبردي"
+    },
+    {
+      "q": "ما هي الثروات الحيوانية في الأهوار؟",
+      "options": ["الإبل فقط", "الأسماك والطيور والماشية", "الزواحف فقط", "لا توجد ثروات حيوانية"],
+      "correct": "الأسماك والطيور والماشية"
+    },
+    {
+      "q": "ما هي نسبة مساحة الهضبة الصحراوية الغربية؟",
+      "options": ["6%", "15%", "24%", "55%"],
+      "correct": "55%"
+    },
+    {
+      "q": "ما هي مساحة الهضبة الصحراوية التقريبية؟",
+      "options": ["270,000 كم²", "100,000 كم²", "435,052 كم²", "200,000 كم²"],
+      "correct": "270,000 كم²"
+    },
+    {
+      "q": "ما هو امتداد الهضبة الصحراوية؟",
+      "options": ["امتداد لبادية الشام وهضبة جزيرة العرب", "امتداد للسهل الرسوبي", "امتداد للجبال الشمالية", "امتداد للخليج العربي"],
+      "correct": "امتداد لبادية الشام وهضبة جزيرة العرب"
+    },
+    {
+      "q": "ما هي حدود الهضبة الصحراوية من الشرق؟",
+      "options": ["المنطقة شبه الجبلية", "السهل الرسوبي", "الخليج العربي", "إيران"],
+      "correct": "السهل الرسوبي"
+    },
+    {
+      "q": "ما هو المدى الارتفاعي للهضبة الصحراوية؟",
+      "options": ["0-100 م", "100-300 م", "300-900 م", "900-1500 م"],
+      "correct": "300-900 م"
+    },
+    {
+      "q": "كيف تتدرج أراضي الهضبة الصحراوية؟",
+      "options": ["تتدرج بالانخفاض غرباً", "تتدرج بالارتفاع كلما اتجهنا غرباً وشمالاً غربياً", "ثابتة الارتفاع", "وعيرة لا نظام لها"],
+      "correct": "تتدرج بالارتفاع كلما اتجهنا غرباً وشمالاً غربياً"
+    },
+    {
+      "q": "ما هي مظاهر سطح الهضبة الصحراوية؟",
+      "options": ["الأنهار والبحيرات", "التلال والحصى والكثبان الرملية", "الغابات الكثيفة", "المستنقعات"],
+      "correct": "التلال والحصى والكثبان الرملية"
+    },
+    {
+      "q": "ما هي أمثلة الوديان في الهضبة الصحراوية؟",
+      "options": ["وادي الرافدين", "وادي حوران والأبيض والخر", "وادي النيل", "وادي الرمة"],
+      "correct": "وادي حوران والأبيض والخر"
+    },
+    {
+      "q": "ما هي أمثلة المنخفضات في الهضبة الصحراوية؟",
+      "options": ["منخفض الثرثار والحبانية والرزازة", "منخفض الأهوار", "منخفض البحر الميت", "منخفض القطارة"],
+      "correct": "منخفض الثرثار والحبانية والرزازة"
+    },
+    {
+      "q": "ما هو طول منخفض الثرثار؟",
+      "options": ["40 كم", "80 كم", "120 كم", "160 كم"],
+      "correct": "120 كم"
+    },
+    {
+      "q": "ما هو عرض منخفض الثرثار؟",
+      "options": ["20 كم", "40 كم", "60 كم", "80 كم"],
+      "correct": "40 كم"
+    },
+    {
+      "q": "ما هي سمة الغطاء النباتي للهضبة الصحراوية؟",
+      "options": ["كثيف ومتنوع", "غابات", "فقير بسبب الجفاف", "لا يوجد غطاء نباتي"],
+      "correct": "فقير بسبب الجفاف"
+    },
+    {
+      "q": "ما هي عوامل التعرية في الهضبة الصحراوية؟",
+      "options": ["المياه الجارية فقط", "الرياح والمياه الجارية", "الثلوج فقط", "لا توجد تعرية"],
+      "correct": "الرياح والمياه الجارية"
+    },
+    {
+      "q": "ما الفرق بين الطقس والمناخ؟",
+      "options": ["لا فرق", "الطقس لفترة طويلة والمناخ لفترة قصيرة", "الطقس لفترة قصيرة والمناخ لفترة طويلة", "الطقس خاص بالرياح والمناخ خاص بالأمطار"],
+      "correct": "الطقس لفترة قصيرة والمناخ لفترة طويلة"
+    },
+    {
+      "q": "ما هو العامل الأكثر تأثيراً في مناخ العراق؟",
+      "options": ["التضاريس", "المسطحات المائية", "الموقع الفلكي", "الرياح"],
+      "correct": "الموقع الفلكي"
+    },
+    {
+      "q": "ما هو المدى العرضي الفلكي للعراق؟",
+      "options": ["خطوط طول 38-48 شرقاً", "دوائر عرض 29-37 شمالاً", "خطوط طول 29-37 شرقاً", "دوائر عرض 38-48 شمالاً"],
+      "correct": "دوائر عرض 29-37 شمالاً"
+    },
+    {
+      "q": "ما هو تأثير الموقع الفلكي على مناخ العراق؟",
+      "options": ["يجعل الشمس تشرق من الغرب", "يسبب سقوط أشعة الشمس بصورة عمودية في الصيف", "يسبب انعدام الشمس في الشتاء", "يؤدي إلى استوائية المناخ"],
+      "correct": "يسبب سقوط أشعة الشمس بصورة عمودية في الصيف"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي المسطحات المائية التي تحيط بالعراق؟",
+      "options": ["المحيط الأطلسي فقط", "الخليج العربي، المتوسط، الأحمر، قزوين، الأسود", "بحر العرب فقط", "نهر النيل فقط"],
+      "correct": "الخليج العربي، المتوسط، الأحمر، قزوين، الأسود"
+    },
+    {
+      "q": "لماذا يكون تأثير المسطحات المائية على مناخ العراق محدوداً؟",
+      "options": ["بسبب قربها", "بسبب بعدها ووجود السلاسل الجبلية", "بسبب صغر مساحتها", "بسبب ملوحتها"],
+      "correct": "بسبب بعدها ووجود السلاسل الجبلية"
+    },
+    {
+      "q": "ما هو البحر الذي يكون تأثيره محدوداً على مناخ العراق؟",
+      "options": ["بحر قزوين", "البحر الأسود", "البحر المتوسط", "المحيط الهندي"],
+      "correct": "البحر المتوسط"
+    },
+    {
+      "q": "كيف تؤثر التضاريس على المناخ؟",
+      "options": ["لا تؤثر", "تزيد الأمطار وتخفض الحرارة في الشمال", "تقلل الأمطار وترفع الحرارة في الشمال", "تسبب الجفاف في كل مكان"],
+      "correct": "تزيد الأمطار وتخفض الحرارة في الشمال"
+    },
+    {
+      "q": "ما هي عناصر المناخ؟",
+      "options": ["التربة فقط", "الحرارة، الضغط الجوي، الرياح، الأمطار", "الصخور فقط", "التضاريس فقط"],
+      "correct": "الحرارة، الضغط الجوي، الرياح، الأمطار"
+    },
+    {
+      "q": "ما هي صفة المناخ السائدة في العراق؟",
+      "options": ["مناخ استوائي", "مناخ محيطي", "مناخ قاري", "مناخ قطبي"],
+      "correct": "مناخ قاري"
+    },
+    {
+      "q": "ما هو المدى الحراري اليومي في العراق؟",
+      "options": ["صغير", "كبير", "معتدل", "لا يوجد مدى حراري"],
+      "correct": "كبير"
+    },
+    {
+      "q": "أين ترتفع درجات الحرارة في الصيف؟",
+      "options": ["في المناطق الجبلية فقط", "في المناطق الوسطى والجنوبية", "في كل مكان بالتساوي", "في المناطق الغربية فقط"],
+      "correct": "في المناطق الوسطى والجنوبية"
+    },
+    {
+      "q": "لماذا تكون درجات الحرارة معتدلة في الشمال؟",
+      "options": ["بسبب قربها من البحر", "بسبب ارتفاعها عن سطح البحر وغزارة أمطارها", "بسبب بعدها عن الشمس", "بسبب الرياح الجنوبية"],
+      "correct": "بسبب ارتفاعها عن سطح البحر وغزارة أمطارها"
+    },
+    {
+      "q": "إلى أين تتجه درجات الحرارة في الشتاء كلما اتجهنا جنوباً؟",
+      "options": ["تنخفض", "ترتفع", "تتجمد", "تبقى ثابتة"],
+      "correct": "ترتفع"
+    },
+    {
+      "q": "من أين تهب الرياح في فصل الصيف على العراق؟",
+      "options": ["الجنوبية الشرقية فقط", "الشمالية الغربية (الشمالية)", "الشرقية فقط", "الغربية فقط"],
+      "correct": "الشمالية الغربية (الشمالية)"
+    },
+    {
+      "q": "ما هي الرياح التي تسبب العواصف الترابية في الصيف؟",
+      "options": ["الرياح الشمالية", "الرياح الجنوبية الغربية", "الرياح الشرقية", "الرياح الغربية"],
+      "correct": "الرياح الجنوبية الغربية"
+    },
+    {
+      "q": "ما هي الرياح الرطبة غير المريحة في الصيف؟",
+      "options": ["الرياح الشمالية", "الرياح الجنوبية الشرقية (الشرقي)", "الرياح الغربية", "الرياح الجنوبية"],
+      "correct": "الرياح الجنوبية الشرقية (الشرقي)"
+    },
+    {
+      "q": "ما هي الرياح الجافة الباردة في الشتاء؟",
+      "options": ["الرياح الجنوبية الشرقية", "الرياح الشمالية الشرقية", "الرياح الغربية", "الرياح الجنوبية"],
+      "correct": "الرياح الشمالية الشرقية"
+    },
+    {
+      "q": "ما هي الرياح الماطرة في الشتاء؟",
+      "options": ["الرياح الشمالية الشرقية", "الرياح الجنوبية الشرقية", "الرياح الشمالية الغربية", "الرياح الجنوبية الغربية"],
+      "correct": "الرياح الجنوبية الشرقية"
+    },
+    {
+      "q": "متى يسقط معظم المطر في العراق؟",
+      "options": ["في الصيف", "في الربيع والخريف", "في الشتاء (تشرين الثاني - نيسان)", "على مدار السنة"],
+      "correct": "في الشتاء (تشرين الثاني - نيسان)"
+    },
+    {
+      "q": "لماذا ينعدم المطر في الصيف؟",
+      "options": ["بسبب الضغط العالي المداري وقلة الرطوبة", "بسبب الضغط المنخفض", "بسبب الرياح الشمالية", "بسبب قرب البحر"],
+      "correct": "بسبب الضغط العالي المداري وقلة الرطوبة"
+    },
+    {
+      "q": "أين تقل كمية الأمطار؟",
+      "options": ["في الشمال", "في الشمال الشرقي", "في الوسط والجنوب الغربي", "في كل مكان بالتساوي"],
+      "correct": "في الوسط والجنوب الغربي"
+    },
+    {
+      "q": "ما هي كمية الأمطار في المناطق الوسطى والجنوبية؟",
+      "options": ["أكثر من 1000 ملم", "750-1000 ملم", "أقل من 250 ملم", "500-750 ملم"],
+      "correct": "أقل من 250 ملم"
+    },
+    {
+      "q": "أين تزداد كمية الأمطار؟",
+      "options": ["في الجنوب", "في الوسط", "في الشمال الشرقي (المناطق الجبلية)", "في الغرب"],
+      "correct": "في الشمال الشرقي (المناطق الجبلية)"
+    },
+    {
+      "q": "ما هي كمية الأمطار في المناطق الجبلية؟",
+      "options": ["أقل من 250 ملم", "500 ملم", "750 ملم", "تصل إلى 1000 ملم"],
+      "correct": "تصل إلى 1000 ملم"
+    },
+    {
+      "q": "ما هي الأمطار التضاريسية؟",
+      "options": ["أمطار صيفية", "أمطار تهطل على السهول", "أمطار تهطل عندما تصعد الرياح الرطبة فوق الجبال", "أمطار تهطل في الصحراء"],
+      "correct": "أمطار تهطل عندما تصعد الرياح الرطبة فوق الجبال"
+    },
+    {
+      "q": "كم عدد الأقاليم المناخية في العراق؟",
+      "options": ["واحد", "اثنان", "ثلاثة", "أربعة"],
+      "correct": "ثلاثة"
+    },
+    {
+      "q": "ما هو الإقليم المناخي الذي يسود في الشمال الشرقي؟",
+      "options": ["مناخ السهوب", "مناخ البحر المتوسط", "مناخ الصحراوي", "مناخ الاستوائي"],
+      "correct": "مناخ البحر المتوسط"
+    },
+    {
+      "q": "ما هي صفات إقليم مناخ البحر المتوسط في الشتاء؟",
+      "options": ["حار جاف", "بارد تسقط فيه الثلوج، أمطاره غزيرة", "معتدل", "ممطر طول العام"],
+      "correct": "بارد تسقط فيه الثلوج، أمطاره غزيرة"
+    },
+    {
+      "q": "ما هي كمية أمطار إقليم مناخ البحر المتوسط؟",
+      "options": ["50-200 ملم", "300-500 ملم", "750-1000 ملم", "أكثر من 1500 ملم"],
+      "correct": "750-1000 ملم"
+    },
+    {
+      "q": "ما هي صفات إقليم مناخ البحر المتوسط في الصيف؟",
+      "options": ["حار رطب", "بارد", "جاف معتدل", "ممطر"],
+      "correct": "جاف معتدل"
+    },
+    {
+      "q": "أين يسود إقليم مناخ السهوب؟",
+      "options": ["في المنطقة الجبلية", "في المنطقة شبه الجبلية (المتموجة)", "في السهل الرسوبي", "في الهضبة الصحراوية"],
+      "correct": "في المنطقة شبه الجبلية (المتموجة)"
+    },
+    {
+      "q": "ما هو وصف إقليم مناخ السهوب؟",
+      "options": ["مناخ انتقالي", "مناخ بحري", "مناخ جبلي", "مناخ قطبي"],
+      "correct": "مناخ انتقالي"
+    },
+    {
+      "q": "ما هي كمية أمطار إقليم السهوب؟",
+      "options": ["أقل من 250 ملم", "أكثر من 300 ملم", "750-1000 ملم", "50-100 ملم"],
+      "correct": "أكثر من 300 ملم"
+    },
+    {
+      "q": "ما هي صفات إقليم السهوب في الصيف؟",
+      "options": ["بارد", "حار جاف", "معتدل", "ممطر"],
+      "correct": "حار جاف"
+    },
+    {
+      "q": "أين يسود الإقليم الصحراوي؟",
+      "options": ["في المنطقة الجبلية", "في المنطقة المتموجة", "في السهل الرسوبي والهضبة الصحراوية", "في الشمال فقط"],
+      "correct": "في السهل الرسوبي والهضبة الصحراوية"
+    },
+    {
+      "q": "ما هي صفات الإقليم الصحراوي؟",
+      "options": ["أشد حرارة وأقل مطراً", "أقل حرارة وأكثر مطراً", "معتدل الحرارة غزير المطر", "بارد قليل المطر"],
+      "correct": "أشد حرارة وأقل مطراً"
+    },
+    {
+      "q": "ما هي درجات الحرارة في الإقليم الصحراوي صيفاً؟",
+      "options": ["30-35 مئوية", "38-40 مئوية", "44-48 مئوية", "20-25 مئوية"],
+      "correct": "44-48 مئوية"
+    },
+    {
+      "q": "ما هي كمية أمطار الإقليم الصحراوي؟",
+      "options": ["50-200 ملم", "300-500 ملم", "750-1000 ملم", "أكثر من 1000 ملم"],
+      "correct": "50-200 ملم"
+    }
+  ]
+},
+
+                // نهاية أسئلة الفصل الأول
+                // بداية أسئلة الفصل الثاني
+           {
+                    id: 2,
+
+  "silver": [
+    {
+      "q": "ما هي أهم الخصائص البشرية التي يدرسها الفصل الثاني؟",
+      "options": ["السكان والزراعة", "السكان فقط", "الزراعة فقط", "التضاريس والمناخ"],
+      "correct": "السكان والزراعة"
+    },
+    {
+      "q": "ما المقصود بنمو السكان؟",
+      "options": ["الزيادة في عدد المواليد فقط", "التغير في حجم السكان بالزيادة أو النقصان خلال مدة زمنية", "الهجرة فقط", "الزيادة في عدد الوفيات فقط"],
+      "correct": "التغير في حجم السكان بالزيادة أو النقصان خلال مدة زمنية"
+    },
+    {
+      "q": "كم بلغ عدد سكان العراق حسب تقديرات عام 2019؟",
+      "options": ["6,339,960 نسمة", "27,338,005 نسمة", "39,127,889 نسمة", "11,789,884 نسمة"],
+      "correct": "39,127,889 نسمة"
+    },
+    {
+      "q": "ما هي العوامل الطبيعية المؤثرة في توزيع السكان؟",
+      "options": ["التضاريس والمناخ والموارد المائية", "فرص العمل فقط", "الخدمات التعليمية", "المراكز الإدارية"],
+      "correct": "التضاريس والمناخ والموارد المائية"
+    },
+    {
+      "q": "أين يتركز غالبية سكان العراق؟",
+      "options": ["في الهضبة الغربية", "في بادية الجزيرة", "بالقرب من مصادر المياه كنهري دجلة والفرات", "في المناطق الجبلية"],
+      "correct": "بالقرب من مصادر المياه كنهري دجلة والفرات"
+    },
+    {
+      "q": "ما هي العوامل الاقتصادية المؤثرة في توزيع السكان؟",
+      "options": ["نوع استعمالات الأرض (تجارية، صناعية، زراعية، خدمية)", "المناخ فقط", "التضاريس فقط", "الموارد المائية فقط"],
+      "correct": "نوع استعمالات الأرض (تجارية، صناعية، زراعية، خدمية)"
+    },
+    {
+      "q": "ما دور الثروات الاقتصادية كالنفط في توزيع السكان؟",
+      "options": ["لا تأثير لها", "تزيد من هجرة السكان", "تحول المناطق المنتجة إلى مراكز استقرار دائم", "تقلل من الكثافة السكانية"],
+      "correct": "تحول المناطق المنتجة إلى مراكز استقرار دائم"
+    },
+    {
+      "q": "ما هي العوامل الإدارية المؤثرة في توزيع السكان؟",
+      "options": ["المناخ", "مراكز المدن الإدارية التي تجذب السكان بفرص العمل والخدمات", "التضاريس", "الموارد المائية"],
+      "correct": "مراكز المدن الإدارية التي تجذب السكان بفرص العمل والخدمات"
+    },
+    {
+      "q": "كيف ساعدت المراقد الدينية في جذب السكان؟",
+      "options": ["لم يكن لها أي تأثير", "ساعدت على جذب السكان للزيارة أو الاستقرار، مما زاد النشاط التجاري", "سببت هجرة السكان منها", "أدت إلى انخفاض الكثافة السكانية"],
+      "correct": "ساعدت على جذب السكان للزيارة أو الاستقرار، مما زاد النشاط التجاري"
+    },
+    {
+      "q": "ما العلاقة بين القدم التاريخي للمنطقة وتركيز السكان؟",
+      "options": ["كلما كان الاستيطان قديماً، ازداد تركز السكان", "لا توجد علاقة", "كلما كان الاستيطان حديثاً، ازداد تركز السكان", "القدم التاريخي يقلل من عدد السكان"],
+      "correct": "كلما كان الاستيطان قديماً، ازداد تركز السكان"
+    },
+    {
+      "q": "ما هي المحافظة التي احتلت المرتبة الأولى من حيث عدد السكان حسب الخريطة (15)؟",
+      "options": ["بغداد", "نينوى", "البصرة", "المثنى"],
+      "correct": "بغداد"
+    },
+    {
+      "q": "ما هي المحافظات التي كانت الأقل عدداً حسب الخريطة (15)?",
+      "options": ["بغداد والموصل", "المثنى وميسان وكربلاء", "البصرة وذي قار", "أربيل والسليمانية"],
+      "correct": "المثنى وميسان وكربلاء"
+    },
+    {
+      "q": "ما المقصود بالتركيب السكاني؟",
+      "options": ["دراسة عدد السكان فقط", "دراسة خصائص السكان من حيث النوع والعمر والتعليم", "دراسة الكثافة السكانية فقط", "دراسة الهجرة فقط"],
+      "correct": "دراسة خصائص السكان من حيث النوع والعمر والتعليم"
+    },
+    {
+      "q": "ما أهمية دراسة التركيب العمري للسكان؟",
+      "options": ["للتخطيط المستقبلي في مجالات التعليم والعمل والصحة", "لدراسة المناخ فقط", "لدراسة التضاريس فقط", "لمعرفة عدد المحافظات"],
+      "correct": "للتخطيط المستقبلي في مجالات التعليم والعمل والصحة"
+    },
+    {
+      "q": "كيف كان التركيب العمري لسكان العراق لعام 2019؟",
+      "options": ["اتسم بالكهولة", "اتسم بالفتوة العالية", "كان متساوياً بين الفئات", "لم يتم دراسته"],
+      "correct": "اتسم بالفتوة العالية"
+    },
+    {
+      "q": "ما المقصود بالتركيب النوعي للسكان؟",
+      "options": ["تقسيم السكان إلى ذكور وإناث وإيجاد النسبة بينهما", "تقسيم السكان حسب العمر فقط", "تقسيم السكان حسب التعليم فقط", "تقسيم السكان حسب الحالة الزوجية فقط"],
+      "correct": "تقسيم السكان إلى ذكور وإناث وإيجاد النسبة بينهما"
+    },
+    {
+      "q": "ما الذي قد ينجم عن اختلال النسبة بين الجنسين في سن الزواج؟",
+      "options": ["زيادة معدل المواليد", "قلّة نسبة الزواج وبالتالي انخفاض معدل المواليد", "لا تأثير", "زيادة الهجرة"],
+      "correct": "قلّة نسبة الزواج وبالتالي انخفاض معدل المواليد"
+    },
+    {
+      "q": "ما هي أسباب انخفاض نسبة الذكور في بعض الحالات؟",
+      "options": ["زيادة معدل الولادات", "مخاطر العمل والمهن المختلفة والحروب", "الهجرة الداخلية فقط", "الزيادة في عدد الإناث"],
+      "correct": "مخاطر العمل والمهن المختلفة والحروب"
+    },
+    {
+      "q": "ما المقصود بالتركيب البيئي للسكان؟",
+      "options": ["دراسة توزيع السكان بين الحضر والريف", "دراسة المناخ فقط", "دراسة التضاريس فقط", "دراسة عدد المحافظات"],
+      "correct": "دراسة توزيع السكان بين الحضر والريف"
+    },
+    {
+      "q": "كم بلغ عدد سكان الحضر في العراق حسب تقديرات 2019؟",
+      "options": ["11,789,884 نسمة", "27,338,005 نسمة", "39,127,889 نسمة", "6,339,960 نسمة"],
+      "correct": "27,338,005 نسمة"
+    },
+    {
+      "q": "كم بلغ عدد سكان الريف في العراق حسب تقديرات 2019؟",
+      "options": ["27,338,005 نسمة", "11,789,884 نسمة", "39,127,889 نسمة", "6,339,960 نسمة"],
+      "correct": "11,789,884 نسمة"
+    },
+    {
+      "q": "ما هي أسباب قلة سكان الريف مقارنة بالحضر؟",
+      "options": ["الهجرة إلى المدن بسبب توافر الخدمات وأسباب اقتصادية واجتماعية", "زيادة عدد المواليد في الحضر", "قلة المساحة", "المناخ غير المناسب"],
+      "correct": "الهجرة إلى المدن بسبب توافر الخدمات وأسباب اقتصادية واجتماعية"
+    },
+    {
+      "q": "كيف تحسب الكثافة العامة للسكان؟",
+      "options": ["قسمة عدد السكان على مساحة الدولة", "قسمة المساحة على عدد السكان", "ضرب عدد السكان في المساحة", "جمع عدد السكان والمساحة"],
+      "correct": "قسمة عدد السكان على مساحة الدولة"
+    },
+    {
+      "q": "ما هي مساحة العراق؟",
+      "options": ["435,052 كم²", "500,000 كم²", "300,000 كم²", "1,000,000 كم²"],
+      "correct": "435,052 كم²"
+    },
+    {
+      "q": "كم بلغت الكثافة العامة لسكان العراق حسب تقديرات 2016؟",
+      "options": ["90 نسمة/كم²", "50 نسمة/كم²", "100 نسمة/كم²", "200 نسمة/كم²"],
+      "correct": "90 نسمة/كم²"
+    },
+    {
+      "q": "هل تعكس الكثافة العامة التوزيع الحقيقي للسكان في العراق؟",
+      "options": ["نعم، تعكسه بدقة", "لا، لأن السكان غير موزعين بالتساوي", "تعكسه في المناطق الحضرية فقط", "تعكسه في المناطق الريفية فقط"],
+      "correct": "لا، لأن السكان غير موزعين بالتساوي"
+    },
+    {
+      "q": "ما هي المناطق قليلة السكان في العراق؟",
+      "options": ["وسط وجنوب العراق", "الهضبة الغربية وبادية الجزيرة", "ضفاف دجلة والفرات", "مدينة بغداد"],
+      "correct": "الهضبة الغربية وبادية الجزيرة"
+    },
+    {
+      "q": "ما المقصود بالحركة المكانية (الهجرة)؟",
+      "options": ["الانتقال الجغرافي للسكان من مكان لآخر", "الزيادة الطبيعية للسكان", "الانخفاض في عدد السكان", "تغير خصائص السكان دون انتقال"],
+      "correct": "الانتقال الجغرافي للسكان من مكان لآخر"
+    },
+    {
+      "q": "ما هي أهم نتائج الهجرة؟",
+      "options": ["التغير في الخصائص النوعية والعمريّة للسكان", "زيادة الموارد المائية", "تحسين المناخ", "استقرار توزيع السكان"],
+      "correct": "التغير في الخصائص النوعية والعمريّة للسكان"
+    },
+    {
+      "q": "ما هو النوع الأول من الهجرة؟",
+      "options": ["الهجرة الداخلية", "الهجرة الخارجية", "الهجرة المؤقتة", "الهجرة الموسمية"],
+      "correct": "الهجرة الداخلية"
+    },
+    {
+      "q": "ما هو النوع الثاني من الهجرة؟",
+      "options": ["الهجرة الداخلية", "الهجرة الخارجية", "الهجرة المؤقتة", "الهجرة الموسمية"],
+      "correct": "الهجرة الخارجية"
+    },
+    {
+      "q": "ما هي أهم أسباب الهجرة؟",
+      "options": ["الأسباب الاقتصادية (كالبطالة وقلة فرص العمل)", "تحسن الأحوال الجوية", "زيادة الخدمات في الريف", "قلة الكثافة السكانية"],
+      "correct": "الأسباب الاقتصادية (كالبطالة وقلة فرص العمل)"
+    },
+    {
+      "q": "ما هي الأسباب الاجتماعية والسياسية للهجرة؟",
+      "options": ["النزاعات والتهجير القسري والنزوح", "وفرة الموارد المائية", "انخفاض الأسعار", "تحسن التعليم"],
+      "correct": "النزاعات والتهجير القسري والنزوح"
+    },
+    {
+      "q": "ما هي الأسباب الخدمية للهجرة؟",
+      "options": ["قلة الخدمات التعليمية والصحية والترفيهية في الريف", "زيادة المساحات الزراعية", "انخفاض الكثافة السكانية في المدن", "توفر فرص العمل في الريف"],
+      "correct": "قلة الخدمات التعليمية والصحية والترفيهية في الريف"
+    }
+  ]
+},
+
+                 // نهاية أسئلة الفصل الثاني
+                // بداية أسئلة الفصل الثالث
+                {
+                    id: 3,
+                     "silver": [
+         {
+            "q": "ما هو أكبر قارة في العالم؟",
+            "options": ["أفريقيا", "آسيا", "أوروبا", "أمريكا الشمالية"],
+            "correct": "آسيا"
+        },
+        {
+            "q": "ما هو أكبر محيط على وجه الأرض؟",
+            "options": ["المحيط الهندي", "المحيط الأطلسي", "المحيط الهادئ", "المحيط المتجمد الشمالي"],
+            "correct": "المحيط الهادئ"
+        },
+        {
+            "q": "ما هو أطول نهر في العالم؟",
+            "options": ["نهر الأمازون", "نهر النيل", "نهر اليانغتسي", "نهر المسيسيبي"],
+            "correct": "نهر النيل"
+        },
+        {
+            "q": "ما هي عاصمة إسبانيا؟",
+            "options": ["برشلونة", "مدريد", "روما", "لشبونة"],
+            "correct": "مدريد"
+        },
+        {
+            "q": "ما هو الجبل الأعلى في العالم؟",
+            "options": ["جبل كليمنجارو", "جبل إيفرست", "جبل فوجي", "جبل مون بلان"],
+            "correct": "جبل إيفرست"
+        },
+        {
+            "q": "ما هي الدولة الأكثر تعدادًا للسكان في العالم؟",
+            "options": ["الهند", "الولايات المتحدة الأمريكية", "الصين", "روسيا"],
+            "correct": "الصين"
+        },
+        {
+            "q": "ما هي الوحدة الأساسية في بناء جسم الإنسان؟",
+            "options": ["الخلية", "الذرة", "الجزيء", "البروتين"],
+            "correct": "الخلية"
+        },
+        {
+            "q": "من هو أول إنسان سار على سطح القمر؟",
+            "options": ["يوري غاغارين", "نيل أرمسترونغ", "باز ألدرين", "مايكل كولينز"],
+            "correct": "نيل أرمسترونغ"
+        },
+        {
+            "q": "ما هو أقرب كوكب إلى الشمس؟",
+            "options": ["الزهرة", "المريخ", "عطارد", "الأرض"],
+            "correct": "عطارد"
+        },
+        {
+            "q": "كم عدد مواد ميثاق الأمم المتحدة الذي شارك العراق في وضعه؟",
+            "options": ["100 مادة", "111 مادة", "120 مادة", "150 مادة"],
+            "correct": "111 مادة"
+        },
+        {
+            "q": "في أي عام صادق مجلس النواب العراقي على ميثاق الأمم المتحدة؟",
+            "options": ["1960", "1965", "1970", "1975"],
+            "correct": "1965"
+        },
+        {
+            "q": "ما هي المادتان اللتان أكد العراق على تمسكه بهما في ميثاق الأمم المتحدة؟",
+            "options": ["1 و2", "3 و4", "5 و6", "7 و8"],
+            "correct": "1 و2"
+        },
+        {
+            "q": "من أين نزح العثمانيون؟",
+            "options": ["شبه الجزيرة العربية", "أواسط آسيا", "شمال أفريقيا", "أوروبا الشرقية"],
+            "correct": "أواسط آسيا"
+        },
+        {
+            "q": "أين استوطن العثمانيون أولاً؟",
+            "options": ["الأناضول الشمالي الغربي", "العراق", "سوريا", "مصر"],
+            "correct": "الأناضول الشمالي الغربي"
+        },
+        {
+            "q": "إلى من ينسب اسم العثمانيون؟",
+            "options": ["عثمان بن أرطغرل", "سليم الأول", "سليمان القانوني", "محمد الفاتح"],
+            "correct": "عثمان بن أرطغرل"
+        },
+        {
+            "q": "في عهد أي سلطان اتجه العثمانيون نحو البلاد العربية؟",
+            "options": ["سليم الأول", "سليمان القانوني", "عبدالمجيد", "مراد الرابع"],
+            "correct": "سليم الأول"
+        },
+        {
+            "q": "في أي معركة انتصر سليم الأول على الصفويين؟",
+            "options": ["جالديران", "مرج دابق", "وادي الصفراء", "الريدانية"],
+            "correct": "جالديران"
+        },
+        {
+            "q": "في أي عام وقعت معركة جالديران؟",
+            "options": ["1514", "1520", "1534", "1550"],
+            "correct": "1514"
+        },
+        {
+            "q": "ما هي عاصمة الدولة الصفوية التي احتلها سليم الأول؟",
+            "options": ["تبريز", "بغداد", "أصفهان", "طهران"],
+            "correct": "تبريز"
+        },
+        {
+            "q": "كم قرناً خضعت البلاد العربية للحكم العثماني؟",
+            "options": ["قرنان", "ثلاثة قرون", "أربعة قرون", "خمسة قرون"],
+            "correct": "أربعة قرون"
+        },
+        {
+            "q": "من الذي استولى على العراق عام 1508؟",
+            "options": ["اسماعيل الصفوي", "طهماسب الصفوي", "سليم الأول", "سليمان القانوني"],
+            "correct": "اسماعيل الصفوي"
+        },
+        {
+            "q": "من الذي احتل العراق عام 1529؟",
+            "options": ["طهماسب الصفوي", "اسماعيل الصفوي", "سليم الأول", "سليمان القانوني"],
+            "correct": "طهماسب الصفوي"
+        },
+        {
+            "q": "في أي عام احتل العثمانيون العراق؟",
+            "options": ["1534", "1540", "1550", "1560"],
+            "correct": "1534"
+        },
+        {
+            "q": "من هو السلطان العثماني الذي احتل بغداد؟",
+            "options": ["سليمان القانوني", "سليم الأول", "مراد الرابع", "عبدالحميد الثاني"],
+            "correct": "سليمان القانوني"
+        },
+        {
+            "q": "كم سنة حكم المماليك العراق؟",
+            "options": ["50 سنة", "100 سنة", "150 سنة", "200 سنة"],
+            "correct": "100 سنة"
+        },
+        {
+            "q": "في أي عام انتهى الحكم العثماني في العراق؟",
+            "options": ["1917", "1918", "1920", "1923"],
+            "correct": "1917"
+        },
+        {
+            "q": "في أي تاريخ دخلت القوات البريطانية العراق؟",
+            "options": ["تشرين الثاني 1914", "كانون الأول 1914", "آذار 1917", "تشرين الأول 1918"],
+            "correct": "تشرين الثاني 1914"
+        },
+        {
+            "q": "إلى جانب من دخلت الدولة العثمانية الحرب العالمية الأولى؟",
+            "options": ["دول المركز", "دول الحلفاء", "الولايات المتحدة", "روسيا"],
+            "correct": "دول المركز"
+        },
+        {
+            "q": "ما هو اسم عصر الإصلاحات في الدولة العثمانية؟",
+            "options": ["عصر التنظيمات", "عصر الإصلاح", "عصر التحديث", "عصر النهضة"],
+            "correct": "عصر التنظيمات"
+        },
+        {
+            "q": "كم ولاية قسم العراق بموجب الإصلاحات العثمانية؟",
+            "options": ["ولايتان", "ثلاث ولايات", "أربع ولايات", "خمس ولايات"],
+            "correct": "ثلاث ولايات"
+        },
+        {
+            "q": "ما هي ولايات العراق الثلاث؟",
+            "options": ["بغداد، الموصل، البصرة", "بغداد، كركوك، البصرة", "بغداد، الموصل، الأنبار", "بغداد، البصرة، النجف"],
+            "correct": "بغداد، الموصل، البصرة"
+        },
+        {
+            "q": "كم والياً حكم العراق في العهد العثماني الأخير؟",
+            "options": ["55 والياً", "60 والياً", "65 والياً", "70 والياً"],
+            "correct": "55 والياً"
+        },
+        {
+            "q": "ما هي مدة حكم الوالي العثماني عادة؟",
+            "options": ["3 سنوات", "5 سنوات", "7 سنوات", "10 سنوات"],
+            "correct": "3 سنوات"
+        }
+    ],
+    "gold": [
+        {
+            "q": "من هو أشهر ولاة العثمانيين المصلحين في العراق؟",
+            "options": ["مدحت باشا", "علي رضا باشا", "نامق باشا", "مصطفى باشا"],
+            "correct": "مدحت باشا"
+        },
+        {
+            "q": "في أي عام تولى مدحت باشا ولاية بغداد؟",
+            "options": ["1869", "1870", "1871", "1872"],
+            "correct": "1869"
+        },
+        {
+            "q": "كم سنة استمرت ولاية مدحت باشا؟",
+            "options": ["3 سنوات", "5 سنوات", "7 سنوات", "10 سنوات"],
+            "correct": "3 سنوات"
+        },
+        {
+            "q": "ما هو أبرز إصلاحات مدحت باشا الإدارية والاقتصادية؟",
+            "options": ["نظام الطابو", "نظام التعليم", "نظام الجيش", "نظام المواصلات"],
+            "correct": "نظام الطابو"
+        },
+        {
+            "q": "ما هو الهدف الرئيس من نظام الطابو؟",
+            "options": ["تنظيم ملكية الأرض", "تحسين التعليم", "تحديث الجيش", "تطوير المواصلات"],
+            "correct": "تنظيم ملكية الأرض"
+        },
+        {
+            "q": "ما هي الآثار الإيجابية لنظام الطابو؟",
+            "options": ["تحديد عائدية الأرض والحد من النزاعات", "زيادة عدد المدارس", "تحسين الجيش", "تطوير الصناعة"],
+            "correct": "تحديد عائدية الأرض والحد من النزاعات"
+        },
+        {
+            "q": "ما هي الآثار السلبية لنظام الطابو؟",
+            "options": ["إرساء قواعد النظام الإقطاعي", "ضعف الجيش", "تراجع التعليم", "تدهور الزراعة"],
+            "correct": "إرساء قواعد النظام الإقطاعي"
+        },
+        {
+            "q": "ما هو قرار مدحت باشا في المجال العسكري؟",
+            "options": ["التجنيد الإجباري", "تخفيض عدد الجيش", "اعتماد على العنصر الأجنبي", "إلغاء الجيش"],
+            "correct": "التجنيد الإجباري"
+        },
+        {
+            "q": "ما هي نتيجة تطبيق التجنيد الإجباري؟",
+            "options": ["مضاعفة عدد الجيش", "تقليل عدد الجيش", "تحسين التعليم", "تطوير الزراعة"],
+            "correct": "مضاعفة عدد الجيش"
+        },
+        {
+            "q": "كم مدرسة عسكرية أنشأ مدحت باشا في بغداد؟",
+            "options": ["مدرستان", "3 مدارس", "4 مدارس", "5 مدارس"],
+            "correct": "مدرستان"
+        },
+        {
+            "q": "ما هي أول مدرسة أسسها مدحت باشا؟",
+            "options": ["المدرسة الرشيدية العسكرية", "المدرسة الإعدادية العسكرية", "مدرسة الصناعة", "المدرسة الرشيدية الملكية"],
+            "correct": "المدرسة الرشيدية العسكرية"
+        },
+        {
+            "q": "كم كانت مدة الدراسة في المدرسة الرشيدية العسكرية؟",
+            "options": ["4 سنوات", "3 سنوات", "5 سنوات", "6 سنوات"],
+            "correct": "4 سنوات"
+        },
+        {
+            "q": "ما هي المواد التي كانت تدرس في المدرسة الرشيدية العسكرية؟",
+            "options": ["العربية، التركية، التاريخ، الجغرافية، الحساب، الخط، الدين", "العلوم، الرياضيات، الأدب", "الفنون، الموسيقى", "الزراعة، الصناعة"],
+            "correct": "العربية، التركية، التاريخ، الجغرافية، الحساب، الخط، الدين"
+        },
+        {
+            "q": "ما هي المدرسة التي تلي المدرسة الرشيدية؟",
+            "options": ["المدرسة الإعدادية العسكرية", "مدرسة الصناعة", "المدرسة الرشيدية الملكية", "الكلية العسكرية"],
+            "correct": "المدرسة الإعدادية العسكرية"
+        },
+        {
+            "q": "كم كانت مدة الدراسة في المدرسة الإعدادية العسكرية؟",
+            "options": ["3 سنوات", "4 سنوات", "5 سنوات", "6 سنوات"],
+            "correct": "3 سنوات"
+        },
+        {
+            "q": "أين كان خريجو المدرسة الإعدادية العسكرية يلتحقون؟",
+            "options": ["الكلية العسكرية في إسطنبول", "الجيش مباشرة", "مدرسة الصناعة", "المدرسة الرشيدية الملكية"],
+            "correct": "الكلية العسكرية في إسطنبول"
+        },
+        {
+            "q": "ما هي مدة الدراسة في الكلية العسكرية؟",
+            "options": ["3 سنوات", "4 سنوات", "5 سنوات", "6 سنوات"],
+            "correct": "3 سنوات"
+        },
+        {
+            "q": "ما هي المدرسة التي أنشأها مدحت باشا لتعليم المهن؟",
+            "options": ["مدرسة الصناعة", "المدرسة الرشيدية العسكرية", "المدرسة الإعدادية العسكرية", "المدرسة الرشيدية الملكية"],
+            "correct": "مدرسة الصناعة"
+        },
+        {
+            "q": "كم كانت مدة الدراسة في مدرسة الصناعة؟",
+            "options": ["4 سنوات", "3 سنوات", "5 سنوات", "6 سنوات"],
+            "correct": "4 سنوات"
+        },
+        {
+            "q": "ما هي المدرسة التي كان خريجوها يوظفون في الدوائر الحكومية؟",
+            "options": ["المدرسة الرشيدية الملكية", "المدرسة الرشيدية العسكرية", "المدرسة الإعدادية العسكرية", "مدرسة الصناعة"],
+            "correct": "المدرسة الرشيدية الملكية"
+        },
+        {
+            "q": "ما اسم المطبعة التي أنشأها مدحت باشا؟",
+            "options": ["مطبعة الولاية", "مطبعة زوراء", "مطبعة بغداد", "مطبعة الرشيد"],
+            "correct": "مطبعة الولاية"
+        },
+        {
+            "q": "ما هي أول جريدة صدرت في العراق؟",
+            "options": ["زوراء", "العراق", "بغداد", "الرافدين"],
+            "correct": "زوراء"
+        },
+        {
+            "q": "في أي تاريخ صدر العدد الأول من جريدة زوراء؟",
+            "options": ["15 يونيو 1869", "15 يوليو 1869", "15 أغسطس 1869", "15 سبتمبر 1869"],
+            "correct": "15 يونيو 1869"
+        },
+        {
+            "q": "بكم لغة كانت تصدر جريدة زوراء؟",
+            "options": ["لغتين (العربية والتركية)", "لغة عربية فقط", "لغة تركية فقط", "ثلاث لغات"],
+            "correct": "لغتين (العربية والتركية)"
+        },
+        {
+            "q": "كم مرة كانت تصدر جريدة زوراء في الأسبوع؟",
+            "options": ["مرتين", "ثلاث مرات", "مرة واحدة", "أربع مرات"],
+            "correct": "مرتين"
+        },
+        {
+            "q": "متى توقفت جريدة زوراء عن الصدور؟",
+            "options": ["1917 عند الاحتلال البريطاني", "1918", "1920", "1923"],
+            "correct": "1917 عند الاحتلال البريطاني"
+        },
+        {
+            "q": "ما هي شركة المواصلات التي أسسها مدحت باشا للنقل النهري؟",
+            "options": ["شركة الإدارة العثمانية النهرية", "شركة الترامواي", "شركة السكك الحديدية", "شركة البريد"],
+            "correct": "شركة الإدارة العثمانية النهرية"
+        },
+        {
+            "q": "كم باخرة امتلكت الشركة للنقل النهري الداخلي؟",
+            "options": ["4 بواخر", "6 بواخر", "8 بواخر", "10 بواخر"],
+            "correct": "4 بواخر"
+        },
+        {
+            "q": "ما هي شركة النقل البري التي أسسها مدحت باشا؟",
+            "options": ["شركة الترامواي", "شركة السكك الحديدية", "شركة النقل البري", "شركة الباصات"],
+            "correct": "شركة الترامواي"
+        },
+        {
+            "q": "بين أي مدن كان خط الترامواي؟",
+            "options": ["بغداد والكاظمية", "بغداد والكرخ", "بغداد والموصل", "بغداد والبصرة"],
+            "correct": "بغداد والكاظمية"
+        },
+        {
+            "q": "في أي عام تم افتتاح خط الترامواي؟",
+            "options": ["1879", "1880", "1881", "1882"],
+            "correct": "1879"
+        },
+        {
+            "q": "ما هي المدن الجديدة التي أنشأها مدحت باشا؟",
+            "options": ["الناصرية والرمادي", "البصرة والموصل", "كربلاء والنجف", "الحلة والديوانية"],
+            "correct": "الناصرية والرمادي"
+        },
+        {
+            "q": "ما هو الصندوق الذي أنشأه مدحت باشا لتقديم القروض؟",
+            "options": ["صندوق حكومي", "صندوق الادخار", "صندوق التنمية", "صندوق الاستثمار"],
+            "correct": "صندوق حكومي"
+        }
+    ],
+    "diamond": [
+        {
+            "q": "ما هي أسماء المراسيم الإصلاحية التي صدرت في عهد التنظيمات؟",
+            "options": ["مرسوم كلخانة 1839 وخط همايون 1856", "مرسوم الإصلاح 1840 وخط التقدم 1860", "مرسوم التحديث 1820 وخط التطوير 1850", "مرسوم النهضة 1830 وخط التحديث 1860"],
+            "correct": "مرسوم كلخانة 1839 وخط همايون 1856"
+        },
+        {
+            "q": "في عهد أي سلطان صدرت مراسيم التنظيمات؟",
+            "options": ["عبدالمجيد", "سليم الثالث", "محمود الثاني", "عبدالحميد الثاني"],
+            "correct": "عبدالمجيد"
+        },
+        {
+            "q": "ما هو الهدف الرئيس من التنظيمات العثمانية؟",
+            "options": ["إعادة بناء الدولة بأنظمة وقوانين حديثة", "توسعة الدولة", "تقوية الجيش", "تحسين الاقتصاد"],
+            "correct": "إعادة بناء الدولة بأنظمة وقوانين حديثة"
+        },
+        {
+            "q": "في أي عام صدر أول دستور عثماني؟",
+            "options": ["1876", "1880", "1885", "1890"],
+            "correct": "1876"
+        },
+        {
+            "q": "ما هي المجالات التي شملتها إصلاحات مدحت باشا؟",
+            "options": ["الإدارية، الاقتصادية، السياسية، التعليمية، العسكرية", "الاقتصادية فقط", "العسكرية فقط", "التعليمية فقط"],
+            "correct": "الإدارية، الاقتصادية، السياسية، التعليمية، العسكرية"
+        },
+        {
+            "q": "ما هو الهدف الرئيس من إصلاحات مدحت باشا في العراق؟",
+            "options": ["ربط الولايات العراقية إدارياً وسياسياً واقتصادياً", "فصل الولايات عن بعضها", "تقوية النفوذ الأجنبي", "إضعاف السلطة المركزية"],
+            "correct": "ربط الولايات العراقية إدارياً وسياسياً واقتصادياً"
+        },
+        {
+            "q": "ما هي المؤسسات التي أسسها مدحت باشا في بغداد؟",
+            "options": ["مصنع للملابس، صندوق قروض، مضخة ماء", "مصنع للأسلحة", "مصنع للسيارات", "مصنع للطائرات"],
+            "correct": "مصنع للملابس، صندوق قروض، مضخة ماء"
+        },
+        {
+            "q": "ما هي أسباب جمود وتخلف العراق تحت الحكم العثماني؟",
+            "options": ["طبيعة الحكم، الحروب، الصراعات", "قلة الموارد", "ضعف السكان", "المناخ"],
+            "correct": "طبيعة الحكم، الحروب، الصراعات"
+        },
+        {
+            "q": "ما هي القوى التي صارعت الدولة العثمانية؟",
+            "options": ["الدولة الصفوية والدول الأجنبية", "القبائل العربية فقط", "الدول الأوروبية فقط", "الدول الأفريقية"],
+            "correct": "الدولة الصفوية والدول الأجنبية"
+        },
+        {
+            "q": "ما هي أشكال المعارضة العراقية ضد العثمانيين؟",
+            "options": ["التجمعات والتحالفات العشائرية والانتفاضات", "الثورات المسلحة فقط", "المقاطعة الاقتصادية", "الهجرة الجماعية"],
+            "correct": "التجمعات والتحالفات العشائرية والانتفاضات"
+        },
+        {
+            "q": "في أي عام حدثت انتفاضة كربلاء؟",
+            "options": ["1843", "1850", "1860", "1870"],
+            "correct": "1843"
+        },
+        {
+            "q": "من الذي قاد الانتفاضة في بغداد عام 1832؟",
+            "options": ["المفتي عبد الغني آل جميل", "مدحت باشا", "علي رضا باشا", "اسماعيل الصفوي"],
+            "correct": "المفتي عبد الغني آل جميل"
+        },
+        {
+            "q": "ضد من كانت انتفاضة المفتي عبد الغني آل جميل؟",
+            "options": ["الوالي علي رضا باشا", "مدحت باشا", "البريطانيين", "الصفويين"],
+            "correct": "الوالي علي رضا باشا"
+        },
+        {
+            "q": "ما هي المحلة التي ضربت بالمدفعية في انتفاضة بغداد؟",
+            "options": ["قنبر علي", "الفضل", "الشورجة", "الرصافة"],
+            "correct": "قنبر علي"
+        },
+        {
+            "q": "ما هي الأسر المحلية التي حكمت نفسها بسبب ضعف الدولة العثمانية؟",
+            "options": ["آل عبد الجليل، العمريين، السورانيين، بني لام، آل عليان، المنتفق، آل فضل، شمر", "آل سعود فقط", "آل خليفة فقط", "آل ثاني فقط"],
+            "correct": "آل عبد الجليل، العمريين، السورانيين، بني لام، آل عليان، المنتفق، آل فضل، شمر"
+        },
+        {
+            "q": "ما هي القوى الأوروبية التي تدخلت في أوضاع العراق؟",
+            "options": ["بريطانيا، فرنسا، ألمانيا", "روسيا فقط", "إيطاليا فقط", "إسبانيا فقط"],
+            "correct": "بريطانيا، فرنسا، ألمانيا"
+        },
+        {
+            "q": "ما هي أسباب تدخل القوى الأوروبية في العراق؟",
+            "options": ["الموقع الجغرافي، الثروات الاقتصادية، السوق لتصريف البضائع", "الدعم العسكري فقط", "المساعدة الإنسانية", "التبشير الديني"],
+            "correct": "الموقع الجغرافي، الثروات الاقتصادية، السوق لتصريف البضائع"
+        },
+        {
+            "q": "ما هو سبب تزايد المعارضة العراقية ضد العثمانيين؟",
+            "options": ["ضعف الدولة والتخللات الأجنبية", "قوة الدولة", "ازدهار الاقتصاد", "تحسين التعليم"],
+            "correct": "ضعف الدولة والتخللات الأجنبية"
+        },
+        {
+            "q": "ما هو سبب تدخل القوى الأوروبية في أوضاع العراق؟",
+            "options": ["ضعف الدولة العثمانية في إدارة شؤون البلاد", "قوة الدولة العثمانية", "طلب المساعدة من العراق", "التحالف مع الدولة العثمانية"],
+            "correct": "ضعف الدولة العثمانية في إدارة شؤون البلاد"
+        },
+        {
+            "q": "ما هي نتائج الحكم العثماني في العراق؟",
+            "options": ["اهتمام السلاطين بالعراق كمصدر تمويل، تزايد المعارضة، حكم الأسر المحلية، التدخل الأوروبي", "ازدهار الاقتصاد", "تطور التعليم", "تقوية الجيش"],
+            "correct": "اهتمام السلاطين بالعراق كمصدر تمويل، تزايد المعارضة، حكم الأسر المحلية، التدخل الأوروبي"
+        },
+        {
+            "q": "كيف اتصل العراق مع دول العالم في العهد العثماني الأخير؟",
+            "options": ["المدارس الأجنبية، بعثات التنقيب، المواصلات البخارية، خطوط البرق", "السفارات فقط", "البعثات الدينية فقط", "التجارة فقط"],
+            "correct": "المدارس الأجنبية، بعثات التنقيب، المواصلات البخارية، خطوط البرق"
+        },
+        {
+            "q": "ما هي جنسيات المدارس الأجنبية التي انتشرت في العراق؟",
+            "options": ["الفرنسية، البريطانية، الأمريكية", "الإيطالية فقط", "الألمانية فقط", "الروسية فقط"],
+            "correct": "الفرنسية، البريطانية، الأمريكية"
+        },
+        {
+            "q": "ما هو دور المدارس الأجنبية؟",
+            "options": ["تدريس اللغات الأوروبية وتعليمها", "التدريب العسكري", "التدريب الزراعي", "التدريب الصناعي"],
+            "correct": "تدريس اللغات الأوروبية وتعليمها"
+        },
+        {
+            "q": "كيف استفاد الطلبة المسلمون من المدارس الأجنبية؟",
+            "options": ["التواصل مع العالم الغربي عبر العمل التجاري أو البعثات أو الدراسة", "العمل العسكري فقط", "العمل الزراعي فقط", "العمل الديني فقط"],
+            "correct": "التواصل مع العالم الغربي عبر العمل التجاري أو البعثات أو الدراسة"
+        },
+        {
+            "q": "ما هو دور خطوط البرق؟",
+            "options": ["كسر طوق العزلة عن العراق", "تحسين الزراعة", "تقوية الجيش", "تطوير الصناعة"],
+            "correct": "كسر طوق العزلة عن العراق"
+        },
+        {
+            "q": "ما هي أهمية إصلاحات مدحت باشا رغم قصر مدة حكمه؟",
+            "options": ["أحدث تحولاً مهماً في الواقع العراقي", "زادت من عزلة العراق", "أضعفت الاقتصاد", "قللت من التعليم"],
+            "correct": "أحدث تحولاً مهماً في الواقع العراقي"
+        },
+        {
+            "q": "لماذا قرر مدحت باشا الاعتماد على العراقيين في الجيش؟",
+            "options": ["ضمان ولاء السكان", "ضعف العراقيين", "قلة عدد السكان", "التوفير المالي"],
+            "correct": "ضمان ولاء السكان"
+        },
+        {
+            "q": "ما هو دور جريدة زوراء؟",
+            "options": ["إطلاع المجتمع على أحوال العالم الخارجي ونشر الوعي الثقافي", "الدعاية للحكومة فقط", "النشر الديني فقط", "الأخبار المحلية فقط"],
+            "correct": "إطلاع المجتمع على أحوال العالم الخارجي ونشر الوعي الثقافي"
+        },
+        {
+            "q": "ما هي الإصلاحات الأخرى التي قام بها مدحت باشا؟",
+            "options": ["إنشاء مصنع ملابس، صندوق قروض، مضخة ماء، مستشفى", "بناء قصور فقط", "تشييد مساجد فقط", "إنشاء حدائق فقط"],
+            "correct": "إنشاء مصنع ملابس، صندوق قروض، مضخة ماء، مستشفى"
+        },
+        {
+            "q": "ما هو النظام الذي أسسه مدحت باشا للتعليم؟",
+            "options": ["نظام المعارف الحكومية", "نظام التعليم الأهلي", "نظام التعليم الديني", "نظام التعليم العسكري"],
+            "correct": "نظام المعارف الحكومية"
+        },
+        {
+            "q": "ما هي المجالس التي اهتم مدحت باشا بتأسيسها؟",
+            "options": ["المجالس البلدية", "المجالس القضائية", "المجالس العسكرية", "المجالس الدينية"],
+            "correct": "المجالس البلدية"
+        },
+        {
+            "q": "ما هي المحاكم التي أسسها مدحت باشا؟",
+            "options": ["المحاكم المدنية", "المحاكم العسكرية", "المحاكم الدينية", "المحاكم التجارية"],
+            "correct": "المحاكم المدنية"
+        },
+        {
+            "q": "ما هو المنتجع الذي أنشأه مدحت باشا في بغداد؟",
+            "options": ["منتزه عام", "منتجع سياحي", "منتجع صحي", "منتجع رياضي"],
+            "correct": "منتزه عام"
+        }
+    ]
+},
+  // بداية أسئلة الفصل الرابع
+{
+                    id: 4,
+                    
+
+  "silver": [
+    
+    
+    {
+      "q": "في أي قرن بدأ التوسع الأوروبي باتجاه الشرق؟",
+      "options": ["القرن الخامس عشر", "القرن السادس عشر", "القرن السابع عشر", "القرن الثامن عشر"],
+      "correct": "القرن السادس عشر"
+    },
+    {
+      "q": "ما هي أهمية موقع العراق الاستراتيجي حسب رحلة راف فيتش؟",
+      "options": ["مركز للتجارة مع أوروبا", "حلقة مواصلات بين العثمانيين وفارس", "منطقة غنية بالذهب", "ميناء مهم على البحر الأحمر"],
+      "correct": "حلقة مواصلات بين العثمانيين وفارس"
+    },
+    {
+      "q": "أي من هذه الامتيازات منحتها الدولة العثمانية للتجار الإنجليز؟",
+      "options": ["حق احتكار تجارة التوابل", "تحديد الرسوم على البضائع الإنجليزية بـ 3%", "السكن المجاني في إسطنبول", "إعفاء كامل من الضرائب"],
+      "correct": "تحديد الرسوم على البضائع الإنجليزية بـ 3%"
+    },
+    {
+      "q": "ما هو المشروع الألماني الذي أثار التنافس مع بريطانيا على العراق؟",
+      "options": ["قناة السويس", "سكة حديد برلين-بغداد", "خط أنابيب النفط", "جسر على نهر الفرات"],
+      "correct": "سكة حديد برلين-بغداد"
+    },
+    {
+      "q": "ما هو اسم الحملة الفرنسية على مصر بقيادة نابليون؟",
+      "options": ["الحملة الصليبية", "الحملة الفرنسية على مصر", "الحملة النابليونية", "الحملة الشرقية"],
+      "correct": "الحملة الفرنسية على مصر"
+    },
+    {
+      "q": "من كان نائب ملك بريطانيا في الهند الذي أكد أهمية المصالح البريطانية في العراق؟",
+      "options": ["اللورد كرزون", "اللورد كبرزن", "اللورد كرومر", "اللورد كيتشنر"],
+      "correct": "اللورد كبرزن"
+    },
+    {
+      "q": "في أي عام احتلت بريطانيا البصرة؟",
+      "options": ["1914", "1915", "1916", "1917"],
+      "correct": "1914"
+    },
+    {
+      "q": "أين نزلت القوات البريطانية أولاً في العراق؟",
+      "options": ["البصرة", "الفاو", "العمارة", "الناصرية"],
+      "correct": "الفاو"
+    },
+    {
+      "q": "ما هي المعركة التي انتصر فيها الثوار على القوات البريطانية واستولوا على مدفع؟",
+      "options": ["معركة الشعبية", "معركة الرستمية", "معركة الرازنجية", "معركة الكوت"],
+      "correct": "معركة الرازنجية"
+    },
+    {
+      "q": "من هو قائد القوات العثمانية في معركة الشعبية؟",
+      "options": ["نور الدين بك", "سليمان العسكري", "أنور باشا", "جمال باشا"],
+      "correct": "سليمان العسكري"
+    },
+    {
+      "q": "ما هو اسم الجريدة التي أصدرها الشيخ محمد باقر الشبيبي خلال الثورة؟",
+      "options": ["جريدة الاستقلال", "جريدة الفرات", "جريدة الثورة", "جريدة العراق"],
+      "correct": "جريدة الفرات"
+    },
+    {
+      "q": "من هو الملك الأول للعراق؟",
+      "options": ["فيصل الأول", "غازي", "فيصل الثاني", "عبد الله"],
+      "correct": "فيصل الأول"
+    },
+    {
+      "q": "في أي عام توج فيصل الأول ملكاً على العراق؟",
+      "options": ["1920", "1921", "1922", "1923"],
+      "correct": "1921"
+    },
+    {
+      "q": "ما هو اسم المعاهدة الأولى بين العراق وبريطانيا؟",
+      "options": ["معاهدة 1922", "معاهدة 1930", "معاهدة سيفر", "معاهدة لوزان"],
+      "correct": "معاهدة 1922"
+    },
+    {
+      "q": "ما هو المجلس الذي تم تشكيله لمناقشة المعاهدة العراقية-البريطانية؟",
+      "options": ["مجلس النواب", "مجلس الأعيان", "المجلس التأسيسي", "المجلس الوطني"],
+      "correct": "المجلس التأسيسي"
+    },
+    {
+      "q": "في أي عام صودق على القانون الأساسي (الدستور) العراقي؟",
+      "options": ["1922", "1924", "1925", "1930"],
+      "correct": "1924"
+    },
+    {
+      "q": "ما هي المدة الأصلية لمعاهدة 1922 قبل تقليصها؟",
+      "options": ["10 سنوات", "15 سنة", "20 سنة", "25 سنة"],
+      "correct": "20 سنة"
+    },
+    {
+      "q": "من هو رئيس الوزراء الذي وقع معاهدة 1930 مع بريطانيا؟",
+      "options": ["نوري السعيد", "عبد المحسن السعدون", "جعفر العسكري", "ياسين الهاشمي"],
+      "correct": "نوري السعيد"
+    },
+    {
+      "q": "في أي عام قبل العراق عضواً في عصبة الأمم؟",
+      "options": ["1930", "1932", "1933", "1934"],
+      "correct": "1932"
+    },
+    {
+      "q": "من خلف فيصل الأول في حكم العراق؟",
+      "options": ["فيصل الثاني", "غازي", "عبد الله", "علي"],
+      "correct": "غازي"
+    },
+    {
+      "q": "كيف توفي الملك غازي؟",
+      "options": ["اغتيال", "مرض", "حادث سيارة", "سقوط من الحصان"],
+      "correct": "حادث سيارة"
+    },
+    {
+      "q": "من كان وصي العرش على فيصل الثاني؟",
+      "options": ["عبد الإله", "نوري السعيد", "رشيد عالي الكيلاني", "عبد المحسن السعدون"],
+      "correct": "عبد الإله"
+    },
+    {
+      "q": "ما هو اسم الحكومة التي شكلها رشيد عالي الكيلاني؟",
+      "options": ["حكومة الإنقاذ", "حكومة الدفاع الوطني", "حكومة الثورة", "حكومة التحرير"],
+      "correct": "حكومة الدفاع الوطني"
+    },
+    {
+      "q": "من هم العقداء الأربعة؟",
+      "options": ["قادة عسكريون عراقيون", "قادة بريطانيون", "قادة عثمانيون", "قادة ألمان"],
+      "correct": "قادة عسكريون عراقيون"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي الأسباب التي دفعت بريطانيا للاهتمام بالعراق initially?",
+      "options": ["الثروات المعدنية", "الأسباب التجارية", "الموقع الديني", "الكثافة السكانية"],
+      "correct": "الأسباب التجارية"
+    },
+    {
+      "q": "ما هي 'درة التاج البريطاني' التي ذكرت في النص؟",
+      "options": ["مصر", "الهند", "جنوب أفريقيا", "أستراليا"],
+      "correct": "الهند"
+    },
+    {
+      "q": "كم عدد الطرق التي كانت توصل بريطانيا بالهند حسب النص؟",
+      "options": ["طريق واحد", "طريقان", "ثلاثة طرق", "أربعة طرق"],
+      "correct": "ثلاثة طرق"
+    },
+    {
+      "q": "ما هو اسم الضابط البريطاني الذي كلفته شركة الهند الشرقية بمسح نهر الفرات؟",
+      "options": ["هارفورد جونز", "فرنسيس رودن جسني", "أرنولد ويلسون", "برسي كوكس"],
+      "correct": "فرنسيس رودن جسني"
+    },
+    {
+      "q": "ما هي الأسباب التي جعلت نهر الفرات مهماً لبريطانيا حسب تقرير جسني؟",
+      "options": ["لري الأراضي", "للتجارة والنفوذ البريطاني", "لصيد السمك", "لحدود طبيعية"],
+      "correct": "للتجارة والنفوذ البريطاني"
+    },
+    {
+      "q": "ما هي السفينة التي غرقت خلال بعثة المسح البريطانية لنهر الفرات؟",
+      "options": ["دجلة", "الفرات", "لندن", "بغداد"],
+      "correct": "دجلة"
+    },
+    {
+      "q": "ما هو اسم الشركة التي أسست في بغداد للملاحة في نهر دجلة؟",
+      "options": ["شركة الهند الشرقية", "شركة الشرق الأدنى", "شركة لينش", "شركة الفرات"],
+      "correct": "شركة لينش"
+    },
+    {
+      "q": "ما هو المشروع الذي دعت إليه بريطانيا عام 1857م بسبب ازدياد مصالحها في المنطقة؟",
+      "options": ["قناة السويس", "سكة حديد الفرات", "خط أنابيب النفط", "ميناء البصرة"],
+      "correct": "سكة حديد الفرات"
+    },
+    {
+      "q": "ما كانت أهم الصادرات البريطانية إلى العراق؟",
+      "options": ["المنتجات الزراعية", "الأقمشة وأكياس الجوت والحديد", "النفط", "المجوهرات"],
+      "correct": "الأقمشة وأكياس الجوت والحديد"
+    },
+    {
+      "q": "ما كانت أهم صادرات العراق إلى بريطانيا؟",
+      "options": ["منتجات صناعية", "منتجات زراعية وحيوانية", "أسلحة", "سفن"],
+      "correct": "منتجات زراعية وحيوانية"
+    },
+    {
+      "q": "في أي تاريخ أعلنت بريطانيا وفرنسا الحرب على الدولة العثمانية؟",
+      "options": ["5 تشرين الثاني 1914", "2 تشرين الثاني 1914", "5 كانون الأول 1914", "2 كانون الأول 1914"],
+      "correct": "5 تشرين الثاني 1914"
+    },
+    {
+      "q": "لماذا قرر العثمانيون الاعتماد على العراقيين للدفاع عن بلادهم؟",
+      "options": ["لشجاعتهم", "لأن معظم القوات العثمانية كانت في جبهات أخرى", "لأن البريطانيين كانوا أضعف", "لأن العراقيين طلبوا ذلك"],
+      "correct": "لأن معظم القوات العثمانية كانت في جبهات أخرى"
+    },
+    {
+      "q": "ما هي الأسباب التي دفعت بريطانيا لاحتلال القرنة؟",
+      "options": ["موقعها الاستراتيجي عند ملتقى النهرين", "وجود الذهب هناك", "لأنها عاصمة العراق", "لجمالها الطبيعي"],
+      "correct": "موقعها الاستراتيجي عند ملتقى النهرين"
+    },
+    {
+      "q": "من كان يقود المتطوعين العراقيين في الخط الأول من النجف باتجاه البصرة؟",
+      "options": ["السيد مهدي الحيدري", "السيد محمد سعيد الحبوبي", "الشيخ محمد الخالصي", "الشيخ ضاري المحمود"],
+      "correct": "السيد محمد سعيد الحبوبي"
+    },
+    {
+      "q": "ما هو دافع العراقيين للقتال إلى جانب العثمانيين ضد البريطانيين؟",
+      "options": ["الراتب", "الدافع الديني (دولة إسلامية مقابل دولة استعمارية)", "الخوف من العثمانيين", "وعود بالاستقلال"],
+      "correct": "الدافع الديني (دولة إسلامية مقابل دولة استعمارية)"
+    },
+    {
+      "q": "ما هي نتائج معركة الشعبية على الجيش العثماني؟",
+      "options": ["رفع المعنويات", "تأثير سلبي على المعنويات", "لا تأثير", "حسم الحرب لصالحهم"],
+      "correct": "تأثير سلبي على المعنويات"
+    },
+    {
+      "q": "ما هي الأسباب التي دفعت بريطانيا لاحتلال العمارة والناصرية؟",
+      "options": ["السيطرة التامة على رأس الخليج", "وجود النفط هناك", "لأنها مدن جميلة", "لكثرة سكانها"],
+      "correct": "السيطرة التامة على رأس الخليج"
+    },
+    {
+      "q": "كم استمر حصار الكوت؟",
+      "options": ["شهر واحد", "ثلاثة أشهر", "خمسة أشهر", "سبعة أشهر"],
+      "correct": "خمسة أشهر"
+    },
+    {
+      "q": "من كان قائد القوات البريطانية المحاصرة في الكوت؟",
+      "options": ["الجنرال مود", "الجنرال ستائل", "طاوزند", "الجنرال مارشال"],
+      "correct": "طاوزند"
+    },
+    {
+      "q": "من كان قائد القوات العثمانية في الكوت الذي أمر بعدم مهاجمة البريطانيين واستمرار الحصار؟",
+      "options": ["نور الدين بك", "سليمان العسكري", "أنور باشا", "فون دركولتز"],
+      "correct": "فون دركولتز"
+    },
+    {
+      "q": "في أي تاريخ دخل الجنرال مود بغداد؟",
+      "options": ["11 آذار 1917", "11 آذار 1916", "11 آذار 1918", "11 آذار 1919"],
+      "correct": "11 آذار 1917"
+    },
+    {
+      "q": "ما هو اسم الهدنة التي أنهت القتال مع الدولة العثمانية؟",
+      "options": ["هدنة فرساي", "هدنة مودروس", "هدنة سيفر", "هدنة لوزان"],
+      "correct": "هدنة مودروس"
+    },
+    {
+      "q": "في أي تاريخ احتلت بريطانيا الموصل؟",
+      "options": ["10 تشرين الثاني 1918", "10 تشرين الثاني 1917", "10 تشرين الثاني 1919", "10 تشرين الثاني 1920"],
+      "correct": "10 تشرين الثاني 1918"
+    },
+    {
+      "q": "ما هو النظام الذي اقترحه الجنرال سمطس للسيطرة الاستعمارية؟",
+      "options": ["الاستعمار المباشر", "نظام الانتداب", "نظام الوصاية", "نظام الحماية"],
+      "correct": "نظام الانتداب"
+    },
+    {
+      "q": "في أي مؤتمر تم توزيع الانتدابات بين بريطانيا وفرنسا؟",
+      "options": ["مؤتمر فرساي", "مؤتمر سان ريمو", "مؤتمر القاهرة", "مؤتمر لندن"],
+      "correct": "مؤتمر سان ريمو"
+    },
+    {
+      "q": "ما هي المعاهدة التي اعترفت فيها الدولة العثمانية بانفصال العراق ووضعه تحت الانتداب؟",
+      "options": ["معاهدة سيفر", "معاهدة لوزان", "معاهدة فرساي", "معاهدة مودروس"],
+      "correct": "معاهدة سيفر"
+    },
+    {
+      "q": "من هو المرجع الديني الذي أكد إمكانية قيام الشعب بثورة مسلحة؟",
+      "options": ["الشيخ محمد تقي الحائري", "السيد محمد سعيد الحبوبي", "الشيخ محمد مهدي البصير", "الشيخ محمد الخالصي"],
+      "correct": "الشيخ محمد تقي الحائري"
+    },
+    {
+      "q": "ما هو اسم الجمعية السرية التي أسست في دمشق عام 1919م؟",
+      "options": ["جمعية العهد العراقية", "جمعية حرس الاستقلال", "جمعية الاتحاد والترقي", "جمعية العربية الفتاة"],
+      "correct": "جمعية العهد العراقية"
+    },
+    {
+      "q": "من هو شاعر ثورة العشرين؟",
+      "options": ["محمد مهدي البصير", "محمد باقر الشبيبي", "محمد عبد الحسين الكاظمي", "محمد سعيد الحبوبي"],
+      "correct": "محمد مهدي البصير"
+    },
+    {
+      "q": "ما هي الأسباب الداخلية لثورة العشرين؟",
+      "options": ["تدهور الاقتصاد العراقي", "فرض الضرائب الباهظة", "سوء الإدارة العسكرية البريطانية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هو اسم الشيخ الذي قاد معركة الرميئة ضد البريطانيين؟",
+      "options": ["شعلان أبو الجون", "ضاري المحمود", "محمد سعيد الحبوبي", "عجيل الياور"],
+      "correct": "شعلان أبو الجون"
+    },
+    {
+      "q": "في أي منطقة من العراق امتدت الثورة إلى مناطق خوشناو وراوندوز؟",
+      "options": ["الجنوب", "الفرات الأوسط", "غرب العراق", "كردستان العراق"],
+      "correct": "كردستان العراق"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي المادة من ميثاق عصبة الأمم التي نظمت نظام الانتداب؟",
+      "options": ["المادة 22", "المادة 23", "المادة 24", "المادة 25"],
+      "correct": "المادة 22"
+    },
+    {
+      "q": "ما هي أهم بنود صك الانتداب البريطاني على العراق؟",
+      "options": ["وضع قانون أساسي للعراق", "الاحتفاظ بقوة عسكرية", "إدارة العلاقات الخارجية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "في أي تاريخ عقد مؤتمر القاهرة؟",
+      "options": ["22 آذار 1921", "22 آذار 1920", "22 آذار 1922", "22 آذار 1923"],
+      "correct": "22 آذار 1921"
+    },
+    {
+      "q": "من دعا إلى عقد مؤتمر القاهرة؟",
+      "options": ["ونستون تشرشل", "أرنولد ويلسون", "برسي كوكس", "الملك فيصل"],
+      "correct": "ونستون تشرشل"
+    },
+    {
+      "q": "ما هي المهام التي أوكلت إلى الحكومة العراقية المؤقتة؟",
+      "options": ["إنشاء الدواوين الرسمية", "إشغال الوظائف الحكومية", "تقسيم العراق إدارياً", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كم كانت نسبة التأييد في الاستفتاء على الملك فيصل؟",
+      "options": ["86%", "90%", "96%", "99%"],
+      "correct": "96%"
+    },
+    {
+      "q": "ما هي المهمات التي قام بها الملك فيصل بعد تتويجه؟",
+      "options": ["عقد معاهدة مع بريطانيا", "الحفاظ على ولاية الموصل", "تشكيل حكومة وطنية دستورية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "لماذا كانت مفاوضات معاهدة 1922 صعبة؟",
+      "options": ["رفض العراقيين للانتداب", "اختلاف وجهات النظر", "ضغوط الحركة الوطنية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كم مادة اشتملت عليها معاهدة 1922؟",
+      "options": ["10 مواد", "15 مادة", "18 مادة", "20 مادة"],
+      "correct": "18 مادة"
+    },
+    {
+      "q": "ما هو الشرط الذي وضعه الأعضاء الذين صوتوا لصالح معاهدة 1922؟",
+      "options": ["بقاء ولاية الموصل جزءاً من العراق", "تقليل مدة المعاهدة", "إلغاء الانتداب", "خروج القوات البريطانية"],
+      "correct": "بقاء ولاية الموصل جزءاً من العراق"
+    },
+    {
+      "q": "ما هي الأبواب التي اشتمل عليها القانون الأساسي العراقي؟",
+      "options": ["حقوق الشعب", "السلطة التشريعية", "السلطة القضائية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما الذي نصت عليه مقدمة القانون الأساسي العراقي؟",
+      "options": ["العراق دولة ذات سيادة", "شكل الحكومة ملكي وراثي نيابي", "بغداد عاصمة العراق", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هي الامتيازات التي منحتها معاهدة 1930 لبريطانيا؟",
+      "options": ["مساعدات عسكرية", "امتيازات قضائية ومالية", "تأجير القواعد الجوية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كم كانت مدة معاهدة 1930؟",
+      "options": ["10 سنوات", "15 سنة", "20 سنة", "25 سنة"],
+      "correct": "25 سنة"
+    },
+    {
+      "q": "ما هي الشروط الواجب توافرها في الدولة لإنهاء الانتداب حسب عصبة الأمم؟",
+      "options": ["حكومة مستقلة", "قادرة على حفظ الاستقلال", "قادرة على حفظ الأمن", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هي الضمانات التي طلبتها عصبة الأمم من العراق قبل التحرر؟",
+      "options": ["حماية الأقليات", "حفظ المصالح الأجنبية", "الحفاظ على الالتزامات المالية", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "في أي تاريخ قبل العراق عضواً في عصبة الأمم؟",
+      "options": ["3 تشرين الأول 1932", "3 تشرين الأول 1931", "3 تشرين الأول 1933", "3 تشرين الأول 1934"],
+      "correct": "3 تشرين الأول 1932"
+    },
+    {
+      "q": "من كان أول مندوب عربي في عصبة الأمم؟",
+      "options": ["نوري السعيد", "عبد المحسن السعدون", "ياسين الهاشمي", "جعفر العسكري"],
+      "correct": "نوري السعيد"
+    },
+    {
+      "q": "أين ولد الملك غازي؟",
+      "options": ["بغداد", "مكة المكرمة", "دمشق", "عمّان"],
+      "correct": "مكة المكرمة"
+    },
+    {
+      "q": "ما هي التهمة التي وجهها الرأي العام العراقي لبريطانيا regarding وفاة الملك غازي?",
+      "options": ["التدبير لاغتياله", "الإهمال الطبي", "الحادث كان طبيعياً", "لا اتهامات"],
+      "correct": "التدبير لاغتياله"
+    },
+    {
+      "q": "من كان وصي العرش على فيصل الثاني حسب وصية الملك غازي؟",
+      "options": ["عبد الإله", "نوري السعيد", "الشريف شرف", "عبد الله بن علي"],
+      "correct": "عبد الله بن علي"
+    },
+    {
+      "q": "من عين وصياً على العرش فعلياً بعد وفاة غازي؟",
+      "options": ["عبد الإله", "نوري السعيد", "الشريف شرف", "عبد الله بن علي"],
+      "correct": "عبد الإله"
+    },
+    {
+      "q": "ما هو موقف الحكومة العراقية من الحرب العالمية الثانية initially?",
+      "options": ["الحياد", "التحالف مع بريطانيا", "التحالف مع ألمانيا", "التحالف مع إيطاليا"],
+      "correct": "الحياد"
+    },
+    {
+      "q": "ما هو اسم اللجنة التي شكلت لإدارة الأوضاع في بغداد خلال الاحتلال البريطاني الثاني؟",
+      "options": ["لجنة الأمن الداخلي", "لجنة الدفاع الوطني", "لجنة الإنقاذ", "لجنة الطوارئ"],
+      "correct": "لجنة الأمن الداخلي"
+    },
+    {
+      "q": "ما هي الإجراءات التي اتخذها الوصي عبد الإله بعد عودته مع البريطانيين؟",
+      "options": ["تشكيل وزارة موالية", "الموافقة على حرية حركة القوات البريطانية", "قطع العلاقات مع إيطاليا", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هو مصير العقداء الأربعة؟",
+      "options": ["نفذ الحكم عليهم", "هربوا", "سجنوا", "عفا عنهم"],
+      "correct": "نفذ الحكم عليهم"
+    },
+    {
+      "q": "في أي مدينة عقد مؤتمر الأمم المتحدة عام 1945؟",
+      "options": ["نيويورك", "لندن", "فرانسيسكو", "جنيف"],
+      "correct": "فرانسيسكو"
+    },
+    {
+      "q": "من ترأس الوفد العراقي إلى مؤتمر الأمم المتحدة؟",
+      "options": ["نوري السعيد", "أرشد العمري", "عبد الإله", "وصي العرش"],
+      "correct": "أرشد العمري"
+    },
+    {
+      "q": "كم عدد مواد ميثاق الأمم المتحدة؟",
+      "options": ["100 مادة", "111 مادة", "120 مادة", "130 مادة"],
+      "correct": "111 مادة"
+    },
+    {
+      "q": "ما هي المبادئ التي أكد عليها العراق في ميثاق الأمم المتحدة؟",
+      "options": ["صيانة السيادة الوطنية", "المساواة بين الدول", "حق تقرير المصير", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هو الشرط الذي وضعه العراق للتدليل على صدق نية الأمم الموقعة على الميثاق؟",
+      "options": ["تطبيق المبادئ على الشعب الفلسطيني", "تطبيق المبادئ على تونس والجزائر", "تطبيق المبادئ على جميع الشعوب", "جميع ما سبق"],
+      "correct": "تطبيق المبادئ على الشعب الفلسطيني وتونس والجزائر"
+    },
+    {
+      "q": "ما هو عدد الفصول في ميثاق الأمم المتحدة؟",
+      "options": ["15 فصلاً", "17 فصلاً", "19 فصلاً", "21 فصلاً"],
+      "correct": "19 فصلاً"
+    }
+  ]
+},
+
+                // نهاية أسئلة الفصل الرابع
+                // بداية أسئلة الفصل الخامس
+                {
+                    id: 5,
+                    
+
+ "silver": [
+    {
+      "q": "ما هو مفهوم القيم؟",
+      "options": ["مجموعة من المعايير والمبادئ التي توجّه سلوك الفرد", "القوانين الحكومية الرسمية", "العادات الشعبية فقط", "التعليمات المدرسية"],
+      "correct": "مجموعة من المعايير والمبادئ التي توجّه سلوك الفرد"
+    },
+    {
+      "q": "ما هي أنواع القيم حسب المجال الذي تختص به؟",
+      "options": ["الوطنية والاجتماعية والدينية والسياسية", "الاقتصادية فقط", "الترفيهية والرياضية", "الفنية والأدبية"],
+      "correct": "الوطنية والاجتماعية والدينية والسياسية"
+    },
+    {
+      "q": "ما المقصود بالمواطنة؟",
+      "options": ["انتماء المواطن لوطنه وما يترتب عليه من حقوق وواجبات", "السفر إلى الخارج", "العمل في الحكومة", "امتلاك منزل في الوطن"],
+      "correct": "انتماء المواطن لوطنه وما يترتب عليه من حقوق وواجبات"
+    },
+    {
+      "q": "ما هي الحقوق التي تضمنها المواطنة؟",
+      "options": ["الحق في التعليم والعمل والمشاركة السياسية", "الحق في امتلاك الأسلحة", "الحق في عدم دفع الضرائب", "الحق في مخالفة القانون"],
+      "correct": "الحق في التعليم والعمل والمشاركة السياسية"
+    },
+    {
+      "q": "ما هو الانتماء الوطني؟",
+      "options": ["شعور الشخص بانضمامه إلى وطنه وعلاقة إيجابية به", "السكن في العاصمة فقط", "العمل في القطاع العام", "الانتماء إلى حزب سياسي"],
+      "correct": "شعور الشخص بانضمامه إلى وطنه وعلاقة إيجابية به"
+    },
+    {
+      "q": "كيف يمكن تجسيد الانتماء للوطن؟",
+      "options": ["الامتثال للقواعد والحفاظ على الممتلكات العامة", "السفر إلى الخارج دائماً", "انتقاد الوطن فقط", "عدم المشاركة في أي نشاط"],
+      "correct": "الامتثال للقواعد والحفاظ على الممتلكات العامة"
+    },
+    {
+      "q": "ما هي إحدى وسائل تجسيد الانتماء للوطن؟",
+      "options": ["المشاركة في الأعمال التطوعية", "الهجرة إلى الخارج", "انتقاد الوطن علناً", "عدم الاهتمام بالأمور العامة"],
+      "correct": "المشاركة في الأعمال التطوعية"
+    },
+    {
+      "q": "ما هو الأسلوب الصحيح عند وقوع الخلافات؟",
+      "options": ["اعتماد أسلوب الحوار الواعي", "استعمال العنف مباشرة", "الهروب من المشكلة", "إخفاء المشاعر"],
+      "correct": "اعتماد أسلوب الحوار الواعي"
+    },
+    {
+      "q": "ماذا يحقق الشعور بالمسؤولية تجاه الوطن؟",
+      "options": ["الشعور بالاستقرار والراحة", "الثروة المالية", "السلطة السياسية", "الشهرة الاجتماعية"],
+      "correct": "الشعور بالاستقرار والراحة"
+    },
+    {
+      "q": "ما هي المشاركة السياسية؟",
+      "options": ["مشاركة الأفراد في صنع القرار السياسي", "الانضمام للجيش فقط", "السفر للخارج", "العمل في التجارة"],
+      "correct": "مشاركة الأفراد في صنع القرار السياسي"
+    },
+    {
+      "q": "كيف يمكن المشاركة السياسية مباشرة؟",
+      "options": ["الترشح للانتخابات", "مشاهدة التلفزيون", "القراءة فقط", "التسوق"],
+      "correct": "الترشح للانتخابات"
+    },
+    {
+      "q": "ما هو العمل التطوعي؟",
+      "options": ["تخصيص وقت للقيام بعمل عام بدون مقابل", "العمل بأجر مرتفع", "العلم الإجباري", "العمل الخاص فقط"],
+      "correct": "تخصيص وقت للقيام بعمل عام بدون مقابل"
+    },
+    {
+      "q": "ما هي أهداف العمل التطوعي؟",
+      "options": ["إشاعة التعاون وتقوية المحبة بين أفراد المجتمع", "كسب المال فقط", "السيطرة على الآخرين", "إثبات التفوق"],
+      "correct": "إشاعة التعاون وتقوية المحبة بين أفراد المجتمع"
+    },
+    {
+      "q": "في أي المجالات يمكن ممارسة العمل التطوعي؟",
+      "options": ["المجال الاجتماعي والتربوي والبيئي", "المجال العسكري فقط", "المجال التجاري فقط", "المجال الصناعي فقط"],
+      "correct": "المجال الاجتماعي والتربوي والبيئي"
+    },
+    {
+      "q": "ما هي القيم الاجتماعية؟",
+      "options": ["مبادئ تحدد تعامل الفرد مع غيره قائمة على الأخلاق", "القوانين الرسمية فقط", "العادات القديمة", "التقاليد الموروثة"],
+      "correct": "مبادئ تحدد تعامل الفرد مع غيره قائمة على الأخلاق"
+    },
+    {
+      "q": "على أي مبادئ تقوم القيم الاجتماعية؟",
+      "options": ["الاحترام والإنسانية والتسامح والصدق", "القوة والسلطة", "الثروة والمكانة", "الجمال والشهرة"],
+      "correct": "الاحترام والإنسانية والتسامح والصدق"
+    },
+    {
+      "q": "ما هي العلاقات الاجتماعية؟",
+      "options": ["الروابط الاجتماعية بين الأفراد في المجتمع", "الصلات العائلية فقط", "العلاقات التجارية", "الصداقات عبر الإنترنت"],
+      "correct": "الروابط الاجتماعية بين الأفراد في المجتمع"
+    },
+    {
+      "q": "ما هي أنواع العلاقات الاجتماعية؟",
+      "options": ["الرسمية وغير الرسمية", "الدولية فقط", "المحلية فقط", "الاقتصادية فقط"],
+      "correct": "الرسمية وغير الرسمية"
+    },
+    {
+      "q": "ما هي العلاقات الاجتماعية الرسمية؟",
+      "options": ["مثل علاقة التلميذ بإدارة المدرسة", "علاقة الإنسان بأفراد عائلته", "علاقة الإنسان بجيرانه", "علاقة الإنسان بأقاربه"],
+      "correct": "مثل علاقة التلميذ بإدارة المدرسة"
+    },
+    {
+      "q": "ما هي العلاقات الاجتماعية غير الرسمية؟",
+      "options": ["مثل علاقة الإنسان بأفراد عائلته", "علاقة الموظف بدائرته", "علاقة التلميذ بإدارة المدرسة", "علاقة الرئيس بمرؤوسيه"],
+      "correct": "مثل علاقة الإنسان بأفراد عائلته"
+    },
+    {
+      "q": "كيف يمكن أن تكون العلاقات الاجتماعية؟",
+      "options": ["إيجابية أو سلبية", "اقتصادية فقط", "سياسية فقط", "دينية فقط"],
+      "correct": "إيجابية أو سلبية"
+    },
+    {
+      "q": "ما نتيجة العلاقات الاجتماعية الإيجابية؟",
+      "options": ["التكاثف والتعاون", "الخصومات والعداوة", "التفكك والانفصال", "الكراهية والحقد"],
+      "correct": "التكاثف والتعاون"
+    },
+    {
+      "q": "ما نتيجة العلاقات الاجتماعية السلبية؟",
+      "options": ["الخصومات والعداوة", "التعاون والتآزر", "المحبة والود", "التكافل الاجتماعي"],
+      "correct": "الخصومات والعداوة"
+    },
+    {
+      "q": "ما هي العلاقات الأسرية؟",
+      "options": ["روابط اجتماعية بين أفراد تربطهم صلات عائلية", "علاقات عمل فقط", "صداقات مدرسية", "معارف عبر الإنترنت"],
+      "correct": "روابط اجتماعية بين أفراد تربطهم صلات عائلية"
+    },
+    {
+      "q": "ما صفات العلاقات الأسرية؟",
+      "options": ["الود والمحبة والتعاطف والتماسك", "الكراهية والحقد", "التفكك والانفصال", "الخصومات والعداوة"],
+      "correct": "الود والمحبة والتعاطف والتماسك"
+    },
+    {
+      "q": "كيف يمكن حل الخلافات الأسرية؟",
+      "options": ["عن طريق التعاون والتفاهم", "باستخدام العنف", "بالإهمال والتجاهل", "بالهروب من المشكلة"],
+      "correct": "عن طريق التعاون والتفاهم"
+    },
+    {
+      "q": "ما نتيجة استمرار الخلافات الأسرية؟",
+      "options": ["تفكك الأسرة", "زيادة الترابط", "تعزيز المحبة", "زيادة التعاون"],
+      "correct": "تفكك الأسرة"
+    },
+    {
+      "q": "كيف يمكن حماية العلاقة الأسرية؟",
+      "options": ["باحترام الأبناء لآبائهم", "بإهمال التوجيهات", "بعدم التواصل", "بالعصيان والتمرد"],
+      "correct": "باحترام الأبناء لآبائهم"
+    },
+    {
+      "q": "ما أهمية العلاقة مع الجيران؟",
+      "options": ["لا يمكن الاستغناء عنها للتعاون في مواجهة صعوبات الحياة", "غير مهمة على الإطلاق", "مهمة للغنى فقط", "مهمة للمشاهير فقط"],
+      "correct": "لا يمكن الاستغناء عنها للتعاون في مواجهة صعوبات الحياة"
+    },
+    {
+      "q": "كيف يمكن إدامة العلاقة مع الجيران؟",
+      "options": ["بالمحبة والتسامح والابتعاد عن الخلافات", "بالتفاخر والتباهي", "بالتدخل في شؤونهم", "بالتقليل من شأنهم"],
+      "correct": "بالمحبة والتسامح والابتعاد عن الخلافات"
+    },
+    {
+      "q": "ما صفات الجيرة في المجتمع العراقي؟",
+      "options": ["قائمة على المحبة والتآزر والتعاون", "قائمة على الكراهية والحقد", "قائمة على الأنانية", "قائمة على التباهي بالمظاهر"],
+      "correct": "قائمة على المحبة والتآزر والتعاون"
+    },
+    {
+      "q": "ما هي العلاقة بين الأصدقاء؟",
+      "options": ["روابط اجتماعية تربط الفرد بغيره من الأفراد", "علاقات عمل فقط", "معارف عابرة", "صلات رسمية"],
+      "correct": "روابط اجتماعية تربط الفرد بغيره من الأفراد"
+    },
+    {
+      "q": "على أي أسس تستند علاقة الأصدقاء؟",
+      "options": ["الهويات المشتركة وتشابه السلوك الاجتماعي", "الاختلافات الكبيرة", "المصالح المادية فقط", "المنافسة الشديدة"],
+      "correct": "الهويات المشتركة وتشابه السلوك الاجتماعي"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما تأثير العلاقة مع الأصدقاء على الفرد؟",
+      "options": ["تؤثر في تربية الأفراد وتنشئتهم", "لا تأثير لها على الإطلاق", "تؤثر في الثروة فقط", "تؤثر في المظهر فقط"],
+      "correct": "تؤثر في تربية الأفراد وتنشئتهم"
+    },
+    {
+      "q": "لماذا يحرص الأهل على متابعة أصدقاء أبنائهم؟",
+      "options": ["لحماية أبنائهم من الأخطاء والمشكلات", "للتحكم في حياتهم", "لإجبارهم على الدراسة", "لمنعهم من الترفيه"],
+      "correct": "لحماية أبنائهم من الأخطاء والمشكلات"
+    },
+    {
+      "q": "هل لاختيار الأصدقاء علاقة بسلوك الفرد؟",
+      "options": ["نعم، يؤثر اختيار الأصدقاء على سلوك الفرد", "لا، لا يوجد أي تأثير", "يؤثر على المظهر فقط", "يؤثر على الثروة فقط"],
+      "correct": "نعم، يؤثر اختيار الأصدقاء على سلوك الفرد"
+    },
+    {
+      "q": "ما هي العلاقة بين أفراد المجتمع؟",
+      "options": ["الصلات والروابط بين الأفراد في مجتمع واحد", "العلاقات الدولية فقط", "الصداقات الشخصية فقط", "المصالح التجارية فقط"],
+      "correct": "الصلات والروابط بين الأفراد في مجتمع واحد"
+    },
+    {
+      "q": "ما الذي ينظم العلاقات بين أفراد المجتمع؟",
+      "options": ["القوانين والعادات الموجودة في المجتمع", "الأهواء الشخصية", "الرغبات الفردية", "المصالح الخاصة"],
+      "correct": "القوانين والعادات الموجودة في المجتمع"
+    },
+    {
+      "q": "لماذا يحتاج الإنسان إلى المجتمع؟",
+      "options": ["لأن الإنسان كائن اجتماعي يحتاج إلى الآخرين", "ليكون غنياً فقط", "ليكون مشهوراً فقط", "ليتمتع بالسلطة"],
+      "correct": "لأن الإنسان كائن اجتماعي يحتاج إلى الآخرين"
+    },
+    {
+      "q": "كيف يجب أن تكون العلاقات بين أفراد المجتمع؟",
+      "options": ["قائمة على المحبة والاحترام", "قائمة على الكراهية والحقد", "قائمة على الأنانية", "قائمة على التباهي"],
+      "correct": "قائمة على المحبة والاحترام"
+    },
+    {
+      "q": "ما أهمية علاقة الفرد بالمجتمع؟",
+      "options": ["للمحافظة على أمن المجتمع واستقراره", "لتحقيق الثروة فقط", "لتحقيق الشهرة", "للحصول على السلطة"],
+      "correct": "للمحافظة على أمن المجتمع واستقراره"
+    },
+    {
+      "q": "كيف يمكن للفرد خدمة مجتمعه؟",
+      "options": ["بالالتزام بالأنظمة والقوانين", "بكسر القوانين", "بإهمال المسؤوليات", "بالهروب من الواجبات"],
+      "correct": "بالالتزام بالأنظمة والقوانين"
+    },
+    {
+      "q": "ما هي أسس العلاقات الاجتماعية؟",
+      "options": ["الاحترام المتبادل والثقة المتبادلة", "الكراهية والحقد", "الأنانية والتفاخر", "التكبر والتباهي"],
+      "correct": "الاحترام المتبادل والثقة المتبادلة"
+    },
+    {
+      "q": "ما هو الاحترام المتبادل؟",
+      "options": ["تعامل الناس مع بعضهم بطريقة حسنة وتقدير آراء الآخرين", "إجبار الآخرين على الرأي", "السخرية من الآخرين", "التقليل من شأن الآخرين"],
+      "correct": "تعامل الناس مع بعضهم بطريقة حسنة وتقدير آراء الآخرين"
+    },
+    {
+      "q": "ما أهمية الاحترام المتبادل؟",
+      "options": ["أحد الأركان الأساسية لبناء العلاقات الاجتماعية السليمة", "لتحقيق الثروة", "للحصول على السلطة", "لتحقيق الشهرة"],
+      "correct": "أحد الأركان الأساسية لبناء العلاقات الاجتماعية السليمة"
+    },
+    {
+      "q": "ما هي أمثلة الاحترام المتبادل؟",
+      "options": ["الاحترام المتبادل للمعتقدات الدينية", "السخرية من المعتقدات", "إجبار الآخرين على التغيير", "التقليل من شأن المناسبات"],
+      "correct": "الاحترام المتبادل للمعتقدات الدينية"
+    },
+    {
+      "q": "ما هي الثقة المتبادلة؟",
+      "options": ["شعور متبادل يعبر عن الإيمان بصدق الآخرين", "الشك الدائم في الآخرين", "التجسس على الآخرين", "الافتراء على الآخرين"],
+      "correct": "شعور متبادل يعبر عن الإيمان بصدق الآخرين"
+    },
+    {
+      "q": "ما هو أساس الثقة المتبادلة بين الناس؟",
+      "options": ["الاحترام وحب الخير والابتعاد عن سوء الظن", "الكراهية والحقد", "الأنانية والتفاخر", "التكبر والتباهي"],
+      "correct": "الاحترام وحب الخير والابتعاد عن سوء الظن"
+    },
+    {
+      "q": "ما نتيجة الثقة المتبادلة بين الناس؟",
+      "options": ["استقرار المجتمع والعيش بسلام وأمان", "تفكك المجتمع", "انتشار الكراهية", "زيادة الخلافات"],
+      "correct": "استقرار المجتمع والعيش بسلام وأمان"
+    },
+    {
+      "q": "ما نتيجة انعدام الثقة المتبادلة؟",
+      "options": ["تفكك العلاقات الإنسانية وغياب الاستقرار", "زيادة الترابط", "تعزيز المحبة", "زيادة التعاون"],
+      "correct": "تفكك العلاقات الإنسانية وغياب الاستقرار"
+    },
+    {
+      "q": "لماذا تسعى المجتمعات لزرع الثقة المتبادلة؟",
+      "options": ["لتحقيق الأمن والاستقرار وتقدم المجتمع", "لزيادة الثروات", "لتحقيق الشهرة", "للحصول على السلطة"],
+      "correct": "لتحقيق الأمن والاستقرار وتقدم المجتمع"
+    },
+    {
+      "q": "ما هو التفاهم واعتماد مبدأ الحوار؟",
+      "options": ["السعي للتحاور ووضع الحلول للمشكلات", "استخدام العنف في حل المشكلات", "الهروب من المشكلات", "إخفاء المشكلات"],
+      "correct": "السعي للتحاور ووضع الحلول للمشكلات"
+    },
+    {
+      "q": "ما فوائد الحوار والتفاهم؟",
+      "options": ["تقوية العلاقات الاجتماعية وحل الخلافات", "زيادة المشكلات", "تفكك العلاقات", "انتشار الكراهية"],
+      "correct": "تقوية العلاقات الاجتماعية وحل الخلافات"
+    },
+    {
+      "q": "ما المجالات التي تتكرر فيها الخلافات؟",
+      "options": ["في الأسرة والمدرسة ومكان العمل والمحلة", "في الفضاء فقط", "في الدول البعيدة فقط", "في الماضي فقط"],
+      "correct": "في الأسرة والمدرسة ومكان العمل والمحلة"
+    },
+    {
+      "q": "هل يمكن حل الخلافات بين أفراد المجتمع؟",
+      "options": ["نعم، عن طريق الحوار والتفاهم", "لا، لا يمكن حل أي خلاف", "فقط بالعنف", "فقط بالإجبار"],
+      "correct": "نعم، عن طريق الحوار والتفاهم"
+    },
+    {
+      "q": "ما هو التواصل الاجتماعي؟",
+      "options": ["التواصل مع الناس في مختلف مجالات الحياة", "العزلة والانطواء", "التقوقع على الذات", "إهمال الآخرين"],
+      "correct": "التواصل مع الناس في مختلف مجالات الحياة"
+    },
+    {
+      "q": "كيف يجب أن يكون التواصل الاجتماعي؟",
+      "options": ["صادقاً في ظاهره وباطنه", "مزيفاً ونفاقاً", "لتحقيق المصالح فقط", "للتلاعب بالآخرين"],
+      "correct": "صادقاً في ظاهره وباطنه"
+    },
+    {
+      "q": "ما أمثلة التواصل الاجتماعي؟",
+      "options": ["زيارة المرضى ومساعدة المحتاجين", "إيذاء الآخرين", "التقليل من شأن الآخرين", "السخرية من الآخرين"],
+      "correct": "زيارة المرضى ومساعدة المحتاجين"
+    },
+    {
+      "q": "ما فوائد التواصل الاجتماعي؟",
+      "options": ["تقوية العلاقات الاجتماعية وشعور الأفراد بالأمن", "تفكك العلاقات", "انتشار الكراهية", "زيادة الخلافات"],
+      "correct": "تقوية العلاقات الاجتماعية وشعور الأفراد بالأمن"
+    },
+    {
+      "q": "لماذا لا يستطيع الإنسان الاستغناء عن أخيه الإنسان؟",
+      "options": ["لأنه يحتاج إلى مساعدة الآخرين في مختلف مجالات الحياة", "ليكون غنياً فقط", "ليكون مشهوراً فقط", "ليتمتع بالسلطة"],
+      "correct": "لأنه يحتاج إلى مساعدة الآخرين في مختلف مجالات الحياة"
+    },
+    {
+      "q": "ما الهدف من تنمية قيم المسؤولية الوطنية؟",
+      "options": ["الحفاظ على ثروات المجتمع وممتلكاته", "تدمير الممتلكات العامة", "إهمال الثروات", "تبديد الممتلكات"],
+      "correct": "الحفاظ على ثروات المجتمع وممتلكاته"
+    },
+    {
+      "q": "ما أهمية تنمية مشاعر حب الوطن؟",
+      "options": ["الاعتزاز بالوطن والولاء له", "كره الوطن", "الهجرة الدائمة", "إهمال الوطن"],
+      "correct": "الاعتزاز بالوطن والولاء له"
+    },
+    {
+      "q": "ما فائدة تنمية قيم العمل التعاوني؟",
+      "options": ["خدمة البيئة الاجتماعية والمحلية والمدرسية", "إهمال المجتمع", "تدمير البيئة", "كره التعاون"],
+      "correct": "خدمة البيئة الاجتماعية والمحلية والمدرسية"
+    },
+    {
+      "q": "ما هي بعض القضايا الاجتماعية العامة؟",
+      "options": ["حقوق وواجبات الإنسان والبيئة والتلوث", "الثروات الشخصية فقط", "المصالح الفردية", "الاهتمامات الخاصة"],
+      "correct": "حقوق وواجبات الإنسان والبيئة والتلوث"
+    },
+    {
+      "q": "ما تأثير مخاطر التكنولوجيا والإنترنت في المجتمع؟",
+      "options": ["تأثير سلبي يحتاج إلى التوعية", "تأثير إيجابي فقط", "لا تأثير له", "تأثير محدود جداً"],
+      "correct": "تأثير سلبي يحتاج إلى التوعية"
+    },
+    {
+      "q": "ما أهمية المحافظة على الممتلكات العامة؟",
+      "options": ["الحفاظ على ثروات المجتمع لخدمة الجميع", "تدمير الممتلكات", "إهمال الصيانة", "الاستخدام الأناني"],
+      "correct": "الحفاظ على ثروات المجتمع لخدمة الجميع"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "كيف تقوي القيم الروابط الاجتماعية؟",
+      "options": ["ترسيخ مبدأ العدالة الاجتماعية وتحقيق الاستقرار", "إضعاف العلاقات", "تدمير المجتمع", "زيادة الخلافات"],
+      "correct": "ترسيخ مبدأ العدالة الاجتماعية وتحقيق الاستقرار"
+    },
+    {
+      "q": "ما الذي تحققه القيم في المجتمع؟",
+      "options": ["تعزيز المساواة وإشاعة السلع بين أبناء المجتمع", "إشاعة الظلم", "تعزيز التفاوت", "نشر الكراهية"],
+      "correct": "تعزيز المساواة وإشاعة السلع بين أبناء المجتمع"
+    },
+    {
+      "q": "بماذا تتميز المواطنة؟",
+      "options": ["بضمان الحقوق والامتيازات للمواطنين", "بسلب الحقوق", "بالتفرقة", "بالتمييز"],
+      "correct": "بضمان الحقوق والامتيازات للمواطنين"
+    },
+    {
+      "q": "ما الحقوق التي تكفلها المواطنة؟",
+      "options": ["الحق في التعليم والعمل والمشاركة السياسية", "الحق في المخالفة", "الحق في التدمير", "الحق في الإيذاء"],
+      "correct": "الحق في التعليم والعمل والمشاركة السياسية"
+    },
+    {
+      "q": "كيف يعزز الانتماء الوطني قوة الوطن؟",
+      "options": ["يقوي علاقة الأفراد بمجتمعهم ويجعل العدو يتخوف", "يضعف الوطن", "يشجع الأعداء", "يفكك المجتمع"],
+      "correct": "يقوي علاقة الأفراد بمجتمعهم ويجعل العدو يتخوف"
+    },
+    {
+      "q": "ما دور الإنسان في الحفاظ على نظافة المرافق العامة؟",
+      "options": ["المشاركة في الأعمال التطوعية والحفاظ على النظافة", "تلويث المرافق", "إهمال النظافة", "التسبب في الفوضى"],
+      "correct": "المشاركة في الأعمال التطوعية والحفاظ على النظافة"
+    },
+    {
+      "q": "كيف يجب التعامل مع الخلافات؟",
+      "options": ["باعتماد الحوار الواعي والابتعاد عن العنف", "باستخدام العنف", "بالإهمال", "بالهروب"],
+      "correct": "باعتماد الحوار الواعي والابتعاد عن العنف"
+    },
+    {
+      "q": "ما أهمية التعاون مع الجهات المعنية؟",
+      "options": ["للمحافظة على مصلحة الوطن وعدم الإضرار به", "لتدمير الوطن", "لإيذاء المجتمع", "لتعطيل المصالح"],
+      "correct": "للمحافظة على مصلحة الوطن وعدم الإضرار به"
+    },
+    {
+      "q": "كيف يزيد الانتماء للوطن من قوة الترابط؟",
+      "options": ["بزيادة حب أبناء الوطن له والسعي لنجاحه", "بكره الوطن", "بتفكيك المجتمع", "بنشر الكراهية"],
+      "correct": "بزيادة حب أبناء الوطن له والسعي لنجاحه"
+    },
+    {
+      "q": "ما formas المشاركة السياسية غير المباشرة؟",
+      "options": ["الانتخاب للمرشحين", "الترشح للمناصب", "العنف السياسي", "الإضرابات"],
+      "correct": "الانتخاب للمرشحين"
+    },
+    {
+      "q": "ما فوائد العمل التطوعي للفرد؟",
+      "options": ["تطوير الشخصية وزيادة الثقة بالنفس", "إضعاف الشخصية", "تقليل الثقة", "زيادة الشك"],
+      "correct": "تطوير الشخصية وزيادة الثقة بالنفس"
+    },
+    {
+      "q": "كيف يستثمر الوقت في العمل التطوعي؟",
+      "options": ["بتصنيف الوقت بكل ما هو مفيد", "بإضاعة الوقت", "بالتسكع", "بالإهمال"],
+      "correct": "بتصنيف الوقت بكل ما هو مفيد"
+    },
+    {
+      "q": "ما المجال التربوي في العمل التطوعي؟",
+      "options": ["إلقاء الدروس لمحو الأمية والتوعية", "تدمير التعليم", "إهمال الطلاب", "تعطيل الدراسة"],
+      "correct": "إلقاء الدروس لمحو الأمية والتوعية"
+    },
+    {
+      "q": "ما المجال البيئي في العمل التطوعي؟",
+      "options": ["حملات تنظيف الأحياء والحدائق", "تلويث البيئة", "إهمال النظافة", "تدمير الطبيعة"],
+      "correct": "حملات تنظيف الأحياء والحدائق"
+    },
+    {
+      "q": "كيف تقوم القيم الاجتماعية على مبادئ الأخلاق؟",
+      "options": ["بالاحترام والإنسانية والتسامح والصدق", "بالكراهية والحقد", "بالأنانية", "بالكذب"],
+      "correct": "بالاحترام والإنسانية والتسامح والصدق"
+    },
+    {
+      "q": "ما أهمية التكافل الاجتماعي؟",
+      "options": ["دعم المحتاجين regardless of differences", "التفرقة بين الناس", "حرمان المحتاجين", "التفاخر بالغنى"],
+      "correct": "دعم المحتاجين regardless of differences"
+    },
+    {
+      "q": "كيف تؤثر العلاقات الاجتماعية في استقرار المجتمع؟",
+      "options": ["بالمحبة والاحترام يحافظ على الأمن والاستقرار", "بالكراهية يتفكك المجتمع", "بالإهمال يضعف المجتمع", "بالأنانية يدمر المجتمع"],
+      "correct": "بالمحبة والاحترام يحافظ على الأمن والاستقرار"
+    },
+    {
+      "q": "ما دور الفرد في بناء المجتمع؟",
+      "options": ["الالتزام بالأنظمة والقوانين和服务 المجتمع", "كسر القوانين", "إهمال المسؤوليات", "تدمير الممتلكات"],
+      "correct": "الالتزام بالأنظمة والقوانين和服务 المجتمع"
+    },
+    {
+      "q": "كيف يسهم الاحترام المتبادل في نجاح العلاقات؟",
+      "options": ["باحترام اختلاف الرأي وهو مفتاح النجاح", "بفرض الرأي", "بالإقصاء", "بالتجاهل"],
+      "correct": "باحترام اختلاف الرأي وهو مفتاح النجاح"
+    },
+    {
+      "q": "ما أمثلة الاحترام المتبادل للمناسبات؟",
+      "options": ["الاحترام المتبادل للمناسبات القومية والمحلية", "السخرية من المناسبات", "إهمال المناسبات", "تدمير الاحتفالات"],
+      "correct": "الاحترام المتبادل للمناسبات القومية والمحلية"
+    },
+    {
+      "q": "كيف تؤدي الثقة إلى استقرار المجتمع؟",
+      "options": ["بسلام وأمان يعيش أفراد المجتمع", "بفوضى وعدم استقرار", "بخلافات دائمة", "بكراهية متبادلة"],
+      "correct": "بسلام وأمان يعيش أفراد المجتمع"
+    },
+    {
+      "q": "ما مثال على الثقة بين الطبيب والمريض؟",
+      "options": ["ثقة الطبيب بتعاون المرضى معه", "شك الطبيب بالمريض", "رفض العلاج", "إهمال المريض"],
+      "correct": "ثقة الطبيب بتعاون المرضى معه"
+    },
+    {
+      "q": "لماذا يعتبر الحوار أسلوباً مثالياً لحل المشكلات؟",
+      "options": ["لأن العقل يميز الإنسان ويمكن تبادل الآراء", "لأن العنف هو الحل", "لأن الهروب أفضل", "لأن الإجبار مفيد"],
+      "correct": "لأن العقل يميز الإنسان ويمكن تبادل الآراء"
+    },
+    {
+      "q": "ما فوائد الحوار في تقوية العلاقات؟",
+      "options": ["تقوية العلاقات الاجتماعية وحل الخلافات", "إضعاف العلاقات", "زيادة الخلافات", "تفكك الروابط"],
+      "correct": "تقوية العلاقات الاجتماعية وحل الخلافات"
+    },
+    {
+      "q": "كيف يعزز التواصل الاجتماعي التعاون؟",
+      "options": ["بزيادة التعاون بين الأفراد", "بمنع التعاون", "بإضعاف الروابط", "بخلق العداوات"],
+      "correct": "بزيادة التعاون بين الأفراد"
+    },
+    {
+      "q": "ما أهمية التواصل في أوقات الأفراح والأحزان؟",
+      "options": ["دعم الآخرين في مختلف الظروف", "تجاهل الآخرين", "السخرية منهم", "إيذائهم"],
+      "correct": "دعم الآخرين في مختلف الظروف"
+    },
+    {
+      "q": "كيف يخدم الفرد ذوي الاحتياجات الخاصة؟",
+      "options": ["بتوفير التسهيلات وإزالة المعوقات", "بإهمالهم", "بعرقلة دمجهم", "بالسخرية منهم"],
+      "correct": "بتوفير التسهيلات وإزالة المعوقات"
+    },
+    {
+      "q": "ما نتيجة التواصل الصادق مع الناس؟",
+      "options": ["شعور الأفراد بالأمن وزيادة الألفة", "شعور بعدم الأمان", "زيادة الكراهية", "تفكك المجتمع"],
+      "correct": "شعور الأفراد بالأمن وزيادة الألفة"
+    },
+    {
+      "q": "كيف contributes الفرد to التنمية المستدامة?",
+      "options": ["بالالتزام بالبيئة والمحافظة على الموارد", "بتلويث البيئة", "بإهدار الموارد", "بالتدمير"],
+      "correct": "بالالتزام بالبيئة والمحافظة على الموارد"
+    },
+    {
+      "q": "ما دور التوعية المرورية في المجتمع؟",
+      "options": ["تقليل الحوادث وزيادة السلامة", "زيادة الحوادث", "إهمال السلامة", "التسبب في الفوضى"],
+      "correct": "تقليل الحوادث وزيادة السلامة"
+    },
+    {
+      "q": "كيف تحمي الأسرة من تأثير مخاطر التكنولوجيا؟",
+      "options": ["بمتابعة الأبناء وتوجيههم لاستخدام آمن", "بإهمال المخاطر", "بمنع التكنولوجيا completamente", "بالتقليل من شأن المخاطر"],
+      "correct": "بمتابعة الأبناء وتوجيههم لاستخدام آمن"
+    },
+    {
+      "q": "ما أهمية النظافة الشخصية والعامة؟",
+      "options": ["للصحة والبيئة النظيفة والمجتمع السليم", "لانتشار الأمراض", "لتلويث البيئة", "لإضعاف الصحة"],
+      "correct": "للصحة والبيئة النظيفة والمجتمع السليم"
+    },
+    {
+      "q": "كيف تنمي قيم المسؤولية الوطنية؟",
+      "options": ["بالحفاظ على الثروات والممتلكات العامة", "بتدمير الممتلكات", "بإهمال الثروات", "بتبديد الممتلكات"],
+      "correct": "بالحفاظ على الثروات والممتلكات العامة"
+    },
+    {
+      "q": "ما نتيجة تنمية روح التعاون؟",
+      "options": ["خدمة البيئة الاجتماعية والمحلية والمدرسية", "إهمال المجتمع", "تدمير البيئة", "كره التعاون"],
+      "correct": "خدمة البيئة الاجتماعية والمحلية والمدرسية"
+    }
+  ]
+},
+
+                // نهاية أسئلة الفصل الخامس
+                // بداية أسئلة الفصل السادس
+                {
+                    id: 6,
+                   "silver": [
+    
+    
+    {
+      "q": "ما هو أقرب كوكب إلى الشمس؟",
+      "options": ["الزهرة", "المريخ", "عطارد", "الأرض"],
+      "correct": "عطارد"
+    },
+    {
+      "q": "لماذا ينبغي عليك أن تتفوق في دروسك؟",
+      "options": ["لتحصل على درجات عالية", "لأن العلم طريق النجاح في الحياة", "لإرضاء الوالدين", "لتفوز بجوائز"],
+      "correct": "لأن العلم طريق النجاح في الحياة"
+    },
+    {
+      "q": "ما هي أهم فوائد العلم؟",
+      "options": ["اكتشاف الخبرات في الطبيعة", "القضاء على الأمراض", "اختراع وسائل النقل", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا سعت جميع المجتمعات إلى الاهتمام بالعلم؟",
+      "options": ["لأنه أساس بناء المجتمع", "لأنه وسيلة لرفاهية الإنسان", "لأنه طريق للتغلب على المصاعب", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا يجب علينا الاهتمام بالعلم؟",
+      "options": ["لمعرفة حقوقنا وواجباتنا", "للتغلب على المشكلات اليومية", "لتحقيق النجاح والتفوق", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي اللبنة الأساسية في المجتمع؟",
+      "options": ["الأسرة", "الفرد", "المدرسة", "الدولة"],
+      "correct": "الفرد"
+    },
+    {
+      "q": "ما هي العلاقة المثلى بين الفرد والمجتمع؟",
+      "options": ["علاقة متبادلة", "علاقة أحادية", "علاقة سلبية", "علاقة عدائية"],
+      "correct": "علاقة متبادلة"
+    },
+    {
+      "q": "ما هي حقوق الإنسان؟",
+      "options": ["مبادئ أخلاقية", "معايير اجتماعية", "حقوق أساسية ملازمة للإنسان", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي الصفة التي تميز حقوق الإنسان؟",
+      "options": ["ثابتة لا تتغير", "متطورة في حركة دائمة", "مقتصرة على فئة معينة", "غير أساسية"],
+      "correct": "متطورة في حركة دائمة"
+    },
+    {
+      "q": "ما هي الحقوق الأساسية للإنسان؟",
+      "options": ["حق الحرية والحياة", "حق التملك", "حق الانتماء السياسي", "حق السفر"],
+      "correct": "حق الحرية والحياة"
+    },
+    {
+      "q": "ما هي الحقوق غير الأساسية؟",
+      "options": ["حق التملك", "حق إنشاء الجمعيات", "حق الانتماء السياسي", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي الحقوق الفردية؟",
+      "options": ["الحقوق التي يتمتع بها الفرد", "الحقوق التي تحصل للمجتمع", "الحقوق البيئية", "الحقوق التنموية"],
+      "correct": "الحقوق التي يتمتع بها الفرد"
+    },
+    {
+      "q": "ما هي الحقوق الجماعية؟",
+      "options": ["الحقوق التي تحصل للمجتمع", "الحقوق التي يتمتع بها الفرد", "الحقوق المدنية", "الحقوق السياسية"],
+      "correct": "الحقوق التي تحصل للمجتمع"
+    },
+    {
+      "q": "ما هي الحقوق المدنية والسياسية؟",
+      "options": ["الحقوق المرتبطة بالحريات", "الحقوق المرتبطة بالأمان", "الحقوق المرتبطة بالبيئة", "الحقوق المرتبطة بالتنمية"],
+      "correct": "الحقوق المرتبطة بالحريات"
+    },
+    {
+      "q": "ما هي الحقوق الاقتصادية والاجتماعية؟",
+      "options": ["الحقوق المرتبطة بالأمان", "الحقوق المرتبطة بالحريات", "الحقوق المرتبطة بالبيئة", "الحقوق المرتبطة بالتنمية"],
+      "correct": "الحقوق المرتبطة بالأمان"
+    },
+    {
+      "q": "ما هي الحقوق البيئية والتنموية؟",
+      "options": ["الحقوق المرتبطة بالبيئة", "الحقوق المرتبطة بالحريات", "الحقوق المرتبطة بالأمان", "الحقوق المرتبطة بالسياسة"],
+      "correct": "الحقوق المرتبطة بالبيئة"
+    },
+    {
+      "q": "ما هي الواجبات؟",
+      "options": ["ما يتعين على الإنسان فعله", "ما يحصل عليه الإنسان", "ما يطلبه الإنسان", "ما يتمناه الإنسان"],
+      "correct": "ما يتعين على الإنسان فعله"
+    },
+    {
+      "q": "ما هي أنواع الواجبات حسب طبيعة العلاقة؟",
+      "options": ["ثلاثة أقسام", "قسمان", "أربعة أقسام", "خمسة أقسام"],
+      "correct": "ثلاثة أقسام"
+    },
+    {
+      "q": "ما هو واجب الإنسان تجاه الآخر؟",
+      "options": ["احترام الجار", "احترام الرأي الآخر", "أداء الحقوق لأصحابها", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو واجب الإنسان في محيط عمله؟",
+      "options": ["إتقان العمل", "الالتزام بالأنظمة", "المحافظة على الممتلكات", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو واجب الإنسان تجاه وطنه؟",
+      "options": ["الحفاظ عليه والدفاع عنه", "الالتزام بالأنظمة والقوانين", "المحافظة على الممتلكات العامة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو التلوث البيئي؟",
+      "options": ["تحدي تواجهه المجتمعات", "نتيجة التطور الصناعي", "إطلاق ملوثات متنوعة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي البيئة؟",
+      "options": ["المكان الذي تعيش فيه الكائنات الحية", "العناصر غير الحية", "التفاعل بين المكونات", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي سبل المحافظة على البيئة؟",
+      "options": ["استعمال الطاقة النظيفة", "سن القوانين الحد من التلوث", "نشر الوعي بين المواطنين", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هو التلوث الضوضائي؟",
+      "options": ["التعرض لأصوات عالية غير مرغوب بها", "تلوث الهواء", "تلوث المياه", "تلوث التربة"],
+      "correct": "التعرض لأصوات عالية غير مرغوب بها"
+    },
+    {
+      "q": "أين يرتبط التلوث الضوضائي؟",
+      "options": ["المناطق الصناعية", "المناطق الزراعية", "المناطق السكنية", "المناطق التجارية"],
+      "correct": "المناطق الصناعية"
+    },
+    {
+      "q": "ما هي التنمية المستدامة؟",
+      "options": ["المحافظة على الموارد للأجيال القادمة", "استنزاف الموارد", "الاهتمام بالحاضر فقط", "إهمال المستقبل"],
+      "correct": "المحافظة على الموارد للأجيال القادمة"
+    },
+    {
+      "q": "كيف نحافظ على الموارد الطبيعية؟",
+      "options": ["ترشيد الاستعمال", "الصيانة", "استعمال تقنية التدوير", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي النظافة الشخصية؟",
+      "options": ["الاهتمام بنظافة الجسم والملابس", "الاهتمام بنظافة المدرسة", "الاهتمام بنظافة الشوارع", "الاهتمام بنظافة الحدائق"],
+      "correct": "الاهتمام بنظافة الجسم والملابس"
+    },
+    {
+      "q": "ما هي قواعد النظافة الشخصية؟",
+      "options": ["غسل اليدين المتكرر", "المحافظة على نظافة المرافق الصحية", "تجنب لمس الوجه بيد غير نظيفة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي النظافة العامة؟",
+      "options": ["المحافظة على نظافة البيئة", "المحافظة على نظافة المنزل", "المحافظة على نظافة المدرسة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي فوائد المحافظة على نظافة المدرسة؟",
+      "options": ["زيادة التعاون بين الطلبة", "المحافظة على الصحة العامة", "توفير بيئة سليمة للنجاح", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي الثقافة المرورية؟",
+      "options": ["علم مستخدمي الطرق بقواعد المرور", "سرعة السير", "قيادة السيارات", "ركن المركبات"],
+      "correct": "علم مستخدمي الطرق بقواعد المرور"
+    },
+    {
+      "q": "ما هي السلامة المرورية؟",
+      "options": ["اتباع الإجراءات الوقائية", "الفحص الدوري للمركبات", "اتباع إرشادات المرور", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو تأثير الإنترنت على المجتمع؟",
+      "options": ["إيجابي وسلبي", "إيجابي فقط", "سلبي فقط", "لا تأثير له"],
+      "correct": "إيجابي وسلبي"
+    },
+    {
+      "q": "ما هي سلبيات الإنترنت؟",
+      "options": ["ضياع الوقت", "الاختراق والتجسس", "مشاكل صحية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "كيف يتم الترويج للأفكار السيئة عبر الإنترنت؟",
+      "options": ["عبر برامج وأفكار مضللة", "عبر الدردشة", "عبر الألعاب", "عبر البريد الإلكتروني"],
+      "correct": "عبر برامج وأفكار مضللة"
+    },
+    {
+      "q": "ما هو تزوير الحقائق عبر الإنترنت؟",
+      "options": ["نقل أخبار غير صادقة", "استعمال أسماء مستعارة", "تشويه السمعة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي الممتلكات العامة؟",
+      "options": ["ممتلكات عائدة للدولة والمجتمع", "ممتلكات خاصة", "ممتلكات أفراد", "ممتلكات شركات"],
+      "correct": "ممتلكات عائدة للدولة والمجتمع"
+    },
+    {
+      "q": "لماذا يجب المحافظة على الممتلكات العامة؟",
+      "options": ["لأنها لخدمة جميع الناس", "لأنها واجب ديني ووطني", "لأنها دليل على وعي المواطن", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أمثلة الممتلكات العامة؟",
+      "options": ["المستشفيات والمدارس", "الشوارع والحدائق", "المباني الحكومية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو المقصود بالبيئة؟",
+      "options": ["المكان الذي تعيش فيه الكائنات الحية", "المكونات غير الحية", "التفاعل بين المكونات", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو المقصود بحقوق الإنسان؟",
+      "options": ["حقوق أساسية ملازمة للإنسان", "معايير اجتماعية", "مبادئ أخلاقية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو المقصود بالمواطنة؟",
+      "options": ["صفة يتميز بها أفراد الدولة", "الحصول على امتيازات", "العيش بحياة كريمة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو المقصود بالانتماء؟",
+      "options": ["الارتباط بالوطن", "الالتزام تجاه الوطن", "الشعور بالمسؤولية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو المقصود بالمشاركة السياسية؟",
+      "options": ["حق الانتخاب", "حق الترشيح", "المشاركة في صنع القرار", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو المقصود بالتوعية المرورية؟",
+      "options": ["تعليم قواعد المرور", "السلامة على الطرق", "الوقاية من الحوادث", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي فوائد النظافة العامة؟",
+      "options": ["زيادة التعاون", "المحافظة على الصحة", "توفير بيئة سليمة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أنواع حقوق الإنسان من حيث المستفيدين؟",
+      "options": ["حقوق فردية وجماعية", "حقوق مدنية وسياسية", "حقوق اقتصادية واجتماعية", "حقوق بيئية وتنموية"],
+      "correct": "حقوق فردية وجماعية"
+    },
+    {
+      "q": "ما هي امتيازات المواطنة؟",
+      "options": ["الحق في التعليم", "الحق في الصحة", "الحق في العمل", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أنواع العلاقات الاجتماعية؟",
+      "options": ["علاقات أسرية", "علاقات عمل", "علاقات صداقة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي فوائد الحوار والتفاهم؟",
+      "options": ["حل النزاعات", "بناء الثقة", "تعزيز التعاون", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا أكدت الأديان على حرمة الاعتداء على الممتلكات العامة؟",
+      "options": ["لأنها لخدمة الجميع", "لأنها حق للجميع", "لأنها أساس المجتمع", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا لا يمكن للإنسان العيش دون نظافة؟",
+      "options": ["لأن النظافة مصدر الصحة", "لأن النظافة دليل التقدم", "لأن النظافة ضرورة حياتية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا تسعى المجتمعات لزرع الثقة المتبادلة؟",
+      "options": ["لبناء مجتمع متماسك", "لتعزيز التعاون", "لتحقيق الاستقرار", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي أنواع حقوق الإنسان من حيث الموضوع؟",
+      "options": ["مدنية وسياسية", "اقتصادية واجتماعية", "بيئية وتنموية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أقسام واجبات الإنسان حسب طبيعة العلاقات؟",
+      "options": ["تجاه الآخر", "في محيط العمل", "تجاه الوطن", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي سبل المحافظة على البيئة؟",
+      "options": ["استعمال الطاقة النظيفة", "سن القوانين", "نشر الوعي", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي طرق المحافظة على الموارد الطبيعية؟",
+      "options": ["ترشيد الاستعمال", "الصيانة", "التدوير", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي قواعد النظافة الشخصية؟",
+      "options": ["غسل اليدين", "نظافة المرافق", "تجنب لمس الوجه", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي طرق تجسيد الانتماء للوطن؟",
+      "options": ["الدفاع عنه", "الالتزام بالقوانين", "المحافظة على ممتلكاته", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي العلاقات الاجتماعية؟",
+      "options": ["علاقات بين الأفراد", "علاقات تعاونية", "علاقات تبادلية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أنواع العلاقات الاجتماعية؟",
+      "options": ["أسرية", "عمل", "صداقة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي الثقة المتبادلة؟",
+      "options": ["الاعتماد المتبادل", "الصدق والأمانة", "الاحترام المتبادل", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي فوائد التواصل الاجتماعي؟",
+      "options": ["تبادل الخبرات", "بناء العلاقات", "تعزيز التعاون", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي سلبيات الإنترنت؟",
+      "options": ["ضياع الوقت", "اختراق الخصوصية", "مشاكل صحية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي إرشادات المحافظة من كورونا؟",
+      "options": ["غسل اليدين", "لبس الكمامة", "التباعد الاجتماعي", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "كيف تتصرف مع من يلقي الأوساخ؟",
+      "options": ["توعيته", "الإبلاغ عنه", "مساعدته في التنظيف", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي العلاقة بين النظافة والصحة؟",
+      "options": ["النظافة تحافظ على الصحة", "الصحة تتطلب النظافة", "علاقة طردية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي إجراءات المحافظة على النظافة العامة؟",
+      "options": ["عدم إلقاء النفايات", "المشاركة في الحملات", "التوعية المستمرة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي إجراءات المحافظة على نظافة المدرسة؟",
+      "options": ["تنظيف الفصول", "المحافظة على المرافق", "التخلص الآمن من النفايات", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أهم الإرشادات المرورية؟",
+      "options": ["اتباع الإشارات", "الالتزام بالسرعات", "استعمال حزام الأمان", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما الذي يجب عمله قبل عبور الطريق؟",
+      "options": ["التأكد من خلو الطريق", "استعمال المعابر", "الانتظار في الأماكن المخصصة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "كيف نستفيد من الإنترنت؟",
+      "options": ["البحث عن المعلومات", "التعلم الإلكتروني", "التواصل المفيد", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "هل نضع المعلومات الشخصية على الإنترنت؟",
+      "options": ["لا، للحفاظ على الخصوصية", "نعم، لمشاركة الآخرين", "أحياناً، حسب الموقف", "لا أعرف"],
+      "correct": "لا، للحفاظ على الخصوصية"
+    },
+    {
+      "q": "ماذا نفعل عند محاولة الابتزاز عبر الإنترنت؟",
+      "options": ["الإبلاغ للجهات المختصة", "عدم الاستجابة", "حفظ الأدلة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا توجه المجتمعات مواطنيها للمحافظة على الممتلكات العامة؟",
+      "options": ["لأنها ملك للجميع", "لضمان استمرار الخدمات", "لدليل على الوعي", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "كيف نتصرف مع من يتلف الممتلكات العامة؟",
+      "options": ["توعيته", "منعه", "الإبلاغ عنه", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما المقصود بالممتلكات العامة مع الأمثلة؟",
+      "options": ["ممتلكات تخدم الجميع كالمستشفيات", "ممتلكات الحكومة", "ممتلكات المجتمع", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "لماذا تعد المحافظة على الممتلكات العامة واجباً دينياً ووطنياً؟",
+      "options": ["لأنها حق للجميع", "لأنها أساس التقدم", "لأنها دليل على الانتماء", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي القيم الوطنية؟",
+      "options": ["قيم تحث على حب الوطن", "قيم تدعو للالتزام", "قيم تعزز الانتماء", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هو الانتماء؟",
+      "options": ["الارتباط بالوطن", "الوفاء له", "الدافع للخدمة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي المشاركة السياسية؟",
+      "options": ["حق الانتخاب", "حق الترشيح", "المشاركة في القرار", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي التوعية المرورية؟",
+      "options": ["تعليم قواعد المرور", "تثقيف السائقين", "توعية المشاة", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي فوائد الحوار؟",
+      "options": ["حل المشكلات", "بناء التفاهم", "تعزيز التسامح", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي أضرار التلوث البيئي؟",
+      "options": ["أضرار صحية", "أضرار اقتصادية", "أضرار اجتماعية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي مصادر الطاقة النظيفة؟",
+      "options": ["الطاقة الشمسية", "طاقة الرياح", "الطاقة الكهرومائية", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    },
+    {
+      "q": "ما هي طرق معالجة مياه الصرف؟",
+      "options": ["التنقية", "إعادة الاستخدام", "التخلص الآمن", "جميع ما ذكر"],
+      "correct": "جميع ما ذكر"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل السادس
+                // بداية أسئلة الفصل السابع
+                {
+                    id: 7,
+                    silver: [
+                        { q: "ما هو أكبر صحراء حارة في العالم؟", options: ["صحراء غوبي", "الصحراء الكبرى", "صحراء أتاكاما", "صحراء موهافي"], correct: "الصحراء الكبرى" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة روسيا؟", options: ["كييف", "سان بطرسبرج", "موسكو", "فارنا"], correct: "موسكو" }
+                    ],
+                    diamond: [
+                        { q: "من هو أول رئيس للولايات المتحدة الأمريكية؟", options: ["توماس جيفرسون", "جورج واشنطن", "أبراهام لينكولن", "جون آدامز"], correct: "جورج واشنطن" }
+                    ]
+                },
+                // نهاية أسئلة الفصل السابع
+                // بداية أسئلة الفصل الثامن
+                {
+                    id: 8,
+                    silver: [
+                        { q: "ما هو أكبر محيط في العالم؟", options: ["المحيط الهندي", "المحيط الأطلسي", "المحيط الهادئ", "المحيط المتجمد الجنوبي"], correct: "المحيط الهادئ" }
+                    ],
+                    gold: [
+                        { q: "ما هو أكبر حيوان بري على وجه الأرض؟", options: ["الفيل الأفريقي", "الزرافة", "وحيد القرن", "الدب البني"], correct: "الفيل الأفريقي" }
+                    ],
+                    diamond: [
+                        { q: "من هو مؤلف رواية 'البؤساء'؟", options: ["فيكتور هوغو", "تشارلز ديكنز", "ليو تولستوي", "ويليام شكسبير"], correct: "فيكتور هوغو" }
+                    ]
+                },
+                // نهاية أسئلة الفصل الثامن
+                // بداية أسئلة الفصل التاسع
+                {
+                    id: 9,
+                    silver: [
+                        { q: "ما هي عاصمة البرازيل؟", options: ["ريو دي جانيرو", "ساو باولو", "برازيليا", "ليما"], correct: "برازيليا" }
+                    ],
+                    gold: [
+                        { q: "ما هو العنصر الكيميائي الذي يرمز له بالرمز Au؟", options: ["الفضة", "الذهب", "النحاس", "الحديد"], correct: "الذهب" }
+                    ],
+                    diamond: [
+                        { q: "ما هو الحيوان الذي يمكنه أن يعيش بدون رأس لأسابيع؟", options: ["الضفدع", "الصرصور", "السحلية", "النمل"], correct: "الصرصور" }
+                    ]
+                },
+                // نهاية أسئلة الفصل التاسع
+                // بداية أسئلة الفصل العاشر
+                {
+                    id: 10,
+                    silver: [
+                        { q: "ما هو أقرب نجم إلى الأرض بعد الشمس؟", options: ["الشعرى اليمانية", "ألفا سنتوري", "القوس", "الدبران"], correct: "ألفا سنتوري" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة اليونان؟", options: ["أثينا", "روما", "برلين", "فيينا"], correct: "أثينا" }
+                    ],
+                    diamond: [
+                        { q: "ما هي أكبر جزيرة في العالم؟", options: ["مدغشقر", "جرينلاند", "بورنيو", "نيو غينيا"], correct: "جرينلاند" }
+                    ]
+                }
+                // نهاية أسئلة الفصل العاشر
+            ];
+
+            let questions = {};
+
+            const playSound = (audioElement) => {
+                if (soundsEnabled) {
+                    audioElement.play();
+                }
+            };
+
+            const showMessageModal = (message) => {
+                modalMessage.textContent = message;
+                messageModal.style.display = "block";
+            };
+
+            window.hideMessageModal = () => {
+                messageModal.style.display = "none";
+            };
+
+            window.hideLifelineModal = () => {
+                lifelineModal.style.display = "none";
+            };
+            
+            const showRandomSurprise = (callback) => {
+                const availableIndices = surpriseContent.map((_, i) => i).filter(i => !usedSurpriseContentIndices.has(i));
+                if (availableIndices.length === 0) {
+                    usedSurpriseContentIndices.clear();
+                    availableIndices.push(...surpriseContent.map((_, i) => i));
+                }
+
+                const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+                const selectedContent = surpriseContent[randomIndex];
+                usedSurpriseContentIndices.add(randomIndex);
+
+                surpriseContentEl.innerHTML = '';
+                if (selectedContent.type === 'image') {
+                    const img = document.createElement('img');
+                    img.src = selectedContent.image;
+                    img.alt = selectedContent.content;
+                    img.className = "rounded-lg mb-4 max-w-full h-auto";
+                    surpriseContentEl.appendChild(img);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                } else if (selectedContent.type === 'story') {
+                    const h3 = document.createElement('h3');
+                    h3.textContent = selectedContent.title;
+                    h3.className = "text-2xl font-bold mb-2";
+                    surpriseContentEl.appendChild(h3);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                else {
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                
+                surpriseModal.style.display = "block";
+                window.hideSurpriseModal = () => {
+                    surpriseModal.style.display = "none";
+                    if (callback) {
+                        callback();
+                    }
+                };
+            };
+
+            soundToggleBtn.onclick = () => {
+                soundsEnabled = !soundsEnabled;
+                soundToggleBtn.textContent = soundsEnabled ? 'إيقاف الصوت' : 'تشغيل الصوت';
+                if (!soundsEnabled) {
+                    soundCorrect.pause();
+                    soundIncorrect.pause();
+                    soundTransition.pause();
+                }
+            };
+
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            };
+
+            const getQuestionsForStage = () => {
+                const allQuestions = questions[currentStage];
+                const availableQuestions = allQuestions.filter((q, index) => !questionsUsed.has(currentStage + index));
+                
+                if (availableQuestions.length === 0) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                } else if (availableQuestions.length < stages[currentStage].questionsCount) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                }
+                
+                return shuffleArray(availableQuestions).slice(0, stages[currentStage].questionsCount);
+            };
+
+            window.startGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                currentStage = 'silver';
+                totalScore = 0;
+                wrongAttempts = 0;
+                questionsUsed = new Set();
+                showStageIntro();
+            };
+
+            window.startTrueFalseGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+
+                if (allQuestions.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                
+                trueFalseScore = 0;
+                trueFalseIndex = 0;
+                currentTrueFalseQuestions = [];
+                
+                allQuestions.forEach(q => {
+                    const isTrue = Math.random() < 0.5;
+                    let statement = q.q;
+                    let answer = isTrue;
+
+                    if (isTrue) {
+                        statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + q.correct : q.q + " " + q.correct;
+                    } else {
+                        const wrongOptions = q.options.filter(opt => opt !== q.correct);
+                        if (wrongOptions.length > 0) {
+                            const wrongAnswer = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+                            statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + wrongAnswer : q.q + " " + wrongAnswer;
+                        } else {
+                            statement = `هل ${q.q}؟ الجواب خطأ.`;
+                        }
+                    }
+
+                    currentTrueFalseQuestions.push({
+                        statement: statement,
+                        isCorrect: isTrue,
+                        originalQuestion: q
+                    });
+                });
+
+                shuffleArray(currentTrueFalseQuestions);
+                
+                generateTrueFalseQuestion();
+            };
+
+            window.startPuzzleGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+                
+                if (allQuestions.length < 3) {
+                    showMessageModal("يجب أن يحتوي الفصل على 3 أسئلة على الأقل لبدء هذه المسابقة.");
+                    return;
+                }
+                
+                puzzleLevel = 1;
+                puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                puzzleScore = 0;
+                answeredQuestionIndices = new Set();
+                currentUsedButtons = [];
+                generatePuzzleGame();
+            };
+            
+            const getPuzzleAnswerLength = (answer) => {
+                if (!answer) return 0;
+                return answer.replace(/\s/g, '').length;
+            };
+            
+            const advancePuzzleLevel = () => {
+                puzzleLevel++;
+                if (puzzleLevel > 3) {
+                    showPuzzleScore();
+                } else {
+                    const allQuestions = [
+                        ...questions.silver,
+                        ...questions.gold,
+                        ...questions.diamond
+                    ];
+                    
+                    puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                    answeredQuestionIndices = new Set();
+                    currentUsedButtons = [];
+                    generatePuzzleGame();
+                }
+            };
+
+
+            window.generatePuzzleGame = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center w-full p-8 puzzle-game-container">
+                        <div class="flex flex-col md:flex-row justify-between w-full mb-6">
+                            <div class="flex flex-col items-center justify-center space-y-2 mb-4 md:mb-0">
+                                <span class="text-xl font-bold text-gray-400">عدد حروف الجواب</span>
+                                <div id="answer-lengths" class="flex flex-col items-center space-y-2">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end space-y-2">
+                                <span class="text-xl font-bold text-gray-400">الأسئلة</span>
+                                <div id="question-list" class="space-y-2 text-right">
+                                    ${puzzleQuestions.map((q, i) => `
+                                        <p class="text-lg text-white" id="q-${i}">
+                                            ${i + 1}. ${q.q}
+                                        </p>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex w-full mt-4 items-center justify-center space-x-4">
+                            <button id="check-btn" class="check-btn">تحقق</button>
+                            <input type="text" id="user-input" readonly placeholder="اكتب إجابتك هنا" class="puzzle-answer-box w-full max-w-lg">
+                        </div>
+
+                        <div class="flex w-full justify-center space-x-4 mt-2">
+                            <button id="undo-btn" class="btn-undo bg-gray-500 hover:bg-gray-600">تراجع</button>
+                            <button id="space-btn" class="space-btn">مسافة</button>
+                        </div>
+                        
+                        <div id="segments-container" class="segments-container">
+                        </div>
+
+                        <p id="message-area" class="text-red-400 mt-4 font-bold"></p>
+
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+
+                const segmentsContainer = document.getElementById('segments-container');
+                let allSegments = [];
+                puzzleQuestions.forEach(q => {
+                    const words = q.correct.split(' ');
+                    words.forEach(word => {
+                        allSegments.push(...generateRandomSegments(word));
+                    });
+                });
+                
+                shuffleArray(allSegments).forEach((segment, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'letter-btn';
+                    btn.textContent = segment;
+                    btn.dataset.index = index;
+                    segmentsContainer.appendChild(btn);
+                });
+
+                const userInput = document.getElementById('user-input');
+                const letterBtns = segmentsContainer.querySelectorAll('.letter-btn');
+
+                letterBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        userInput.value += btn.textContent;
+                        btn.classList.add('used');
+                        currentUsedButtons.push(btn);
+                    });
+                });
+
+                document.getElementById('check-btn').onclick = checkPuzzleAnswers;
+                document.getElementById('undo-btn').onclick = undoLastMove;
+                document.getElementById('space-btn').onclick = () => {
+                    userInput.value += ' ';
+                };
+                updatePuzzleUI();
+            };
+            
+            window.undoLastMove = () => {
+                if (currentUsedButtons.length > 0) {
+                    const lastUsed = currentUsedButtons.pop();
+                    const userInput = document.getElementById('user-input');
+                    userInput.value = userInput.value.slice(0, -lastUsed.textContent.length);
+                    lastUsed.classList.remove('used');
+                }
+            };
+
+            const resetPuzzleButtons = () => {
+                currentUsedButtons.forEach(btn => btn.classList.remove('used'));
+                currentUsedButtons = [];
+            };
+
+            const generateRandomSegments = (word) => {
+                if (!word) return [];
+                const segments = [];
+                let i = 0;
+                while (i < word.length) {
+                    const segmentLength = Math.min(Math.floor(Math.random() * 3) + 1, word.length - i);
+                    segments.push(word.substring(i, i + segmentLength));
+                    i += segmentLength;
+                }
+                return segments;
+            };
+
+            const updatePuzzleUI = () => {
+                const answerLengthsEl = document.getElementById('answer-lengths');
+                answerLengthsEl.innerHTML = '';
+                puzzleQuestions.forEach((q, i) => {
+                    const el = document.createElement('div');
+                    el.className = 'status-box';
+                    if (answeredQuestionIndices.has(i)) {
+                        el.textContent = "صح";
+                        el.classList.add('correct');
+                        el.classList.remove('incorrect');
+                    } else {
+                        el.textContent = getPuzzleAnswerLength(q.correct);
+                        el.classList.remove('correct');
+                        el.classList.remove('incorrect');
+                    }
+                    answerLengthsEl.appendChild(el);
+                });
+            };
+
+            const checkPuzzleAnswers = () => {
+                const userInput = document.getElementById('user-input');
+                const messageArea = document.getElementById('message-area');
+                
+                const trimmedInput = userInput.value.trim();
+                
+                let matchedIndex = -1;
+
+                puzzleQuestions.forEach((q, i) => {
+                    if (trimmedInput === q.correct && !answeredQuestionIndices.has(i)) {
+                        matchedIndex = i;
+                    }
+                });
+                
+                userInput.value = "";
+                
+                if (matchedIndex !== -1) {
+                    puzzleScore += 100;
+                    answeredQuestionIndices.add(matchedIndex);
+                    playSound(soundCorrect);
+                    messageArea.textContent = "إجابة صحيحة!";
+                    messageArea.className = "text-green-400 mt-4 font-bold";
+                    
+                    updatePuzzleUI();
+                    
+                    currentUsedButtons.forEach(btn => btn.classList.add('used'));
+                    currentUsedButtons = [];
+                    
+                    if (answeredQuestionIndices.size === puzzleQuestions.length) {
+                        showMessageModal("أحسنت! جميع الإجابات صحيحة! سيتم الانتقال للمرحلة التالية.");
+                        setTimeout(advancePuzzleLevel, 2000);
+                    }
+                } else {
+                    playSound(soundIncorrect);
+                    messageArea.textContent = "إجابة خاطئة. حاول مرة أخرى.";
+                    messageArea.className = "text-red-400 mt-4 font-bold";
+                    resetPuzzleButtons();
+                }
+            };
+            
+            window.showPuzzleScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع تركيب الكلمات: <span class="text-3xl font-bold text-yellow-400">${puzzleScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+
+            window.generateTrueFalseQuestion = () => {
+                if (trueFalseIndex >= currentTrueFalseQuestions.length) {
+                    showTrueFalseScore();
+                    return;
+                }
+                
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 w-full">
+                        <h1 class="text-2xl font-bold mb-4">صح أم خطأ</h1>
+                        <p class="text-lg text-gray-400 mb-2">السؤال ${trueFalseIndex + 1} من ${currentTrueFalseQuestions.length}</p>
+                        <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right mb-6">
+                            <p class="text-xl font-semibold text-white">${q.statement}</p>
+                        </div>
+                        <div class="flex justify-center w-full space-x-4">
+                            <button class="btn-start bg-green-600 hover:bg-green-700" onclick="handleTrueFalseAnswer(true)">صح</button>
+                            <button class="btn-start bg-red-600 hover:bg-red-700" onclick="handleTrueFalseAnswer(false)">خطأ</button>
+                        </div>
+                        <p class="text-xl mt-4">النقاط: ${trueFalseScore}</p>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+            };
+
+            window.handleTrueFalseAnswer = (userAnswer) => {
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                const isCorrectAnswer = (userAnswer === q.isCorrect);
+
+                if (isCorrectAnswer) {
+                    trueFalseScore += 100;
+                    playSound(soundCorrect);
+                    showMessageModal("إجابة صحيحة! أحسنت.");
+                } else {
+                    playSound(soundIncorrect);
+                    showMessageModal("إجابة خاطئة. حاول مرة أخرى!");
+                }
+                
+                trueFalseIndex++;
+                setTimeout(() => {
+                    hideMessageModal();
+                    generateTrueFalseQuestion();
+                }, 1500);
+            };
+
+            window.showTrueFalseScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع صح/خطأ: <span class="text-3xl font-bold text-yellow-400">${trueFalseScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+            window.showStageIntro = () => {
+                playSound(soundTransition);
+                const stageData = stages[currentStage];
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                        <div class="stage-title intro-text-silver">${stageData.title}</div>
+                        <p class="text-lg text-center mt-4 intro-desc-silver">
+                            سيتم طرح ${stageData.questionsCount} أسئلة في هذه المرحلة. كل سؤال صحيح يضيف ${stageData.points} نقطة. لديك ${stageData.time} ثانية للإجابة.
+                        </p>
+                        <button class="btn-start mt-6" onclick="startCurrentStage()">ابدأ التحدي</button>
+                    </div>
+                `;
+                app.className = `container ${stageData.className}`;
+            };
+
+            window.startCurrentStage = () => {
+                currentQuestionSet = getQuestionsForStage();
+                let currentQuestionIndex = 0;
+
+                const displayQuestion = () => {
+                    if (currentQuestionIndex >= currentQuestionSet.length) {
+                        endStage();
+                        return;
+                    }
+
+                    const questionData = currentQuestionSet[currentQuestionIndex];
+                    const shuffledOptions = shuffleArray([...questionData.options]);
+                    
+                    app.innerHTML = `
+                        <div class="game-info">
+                            <span class="info-item">النقاط: ${totalScore}</span>
+                            <span class="info-item">السؤال ${currentQuestionIndex + 1} من ${currentQuestionSet.length}</span>
+                            <span class="info-item">محاولات خاطئة: ${wrongAttempts}/3</span>
+                        </div>
+                        <div id="timer" class="timer"></div>
+                        <div class="question-text">${questionData.q}</div>
+                        <div class="flex flex-col w-full space-y-4">
+                            ${shuffledOptions.map(option => `
+                                <button class="btn-option" data-answer="${option}">${option}</button>
+                            `).join('')}
+                        </div>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+                
+                const timerElement = document.getElementById('timer');
+                let timeLeft = stages[currentStage].time;
+                timerElement.textContent = `الوقت: ${timeLeft}`;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = `الوقت: ${timeLeft}`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleAnswer(null, questionData); 
+                    }
+                }, 1000);
+
+                document.querySelectorAll('.btn-option').forEach(button => {
+                    button.onclick = (event) => handleAnswer(event.target.dataset.answer, questionData);
+                });
+            };
+
+            const handleAnswer = (userAnswer, questionData) => {
+                clearInterval(timerInterval);
+                const isCorrect = userAnswer === questionData.correct;
+                const buttons = document.querySelectorAll('.btn-option');
+                
+                buttons.forEach(button => {
+                    if (button.dataset.answer === questionData.correct) {
+                        button.classList.add('correct');
+                    } else if (button.dataset.answer === userAnswer) {
+                        button.classList.add('incorrect');
+                    }
+                    button.disabled = true;
+                });
+                
+                if (isCorrect) {
+                    totalScore += stages[currentStage].points;
+                    playSound(soundCorrect);
+                } else {
+                    wrongAttempts++;
+                    playSound(soundIncorrect);
+                }
+                
+                if(wrongAttempts >= 3) {
+                    setTimeout(() => {
+                        showMessageModal('للأسف، لقد استنفدت عدد المحاولات المتاحة. سيتم إعادة اللعبة بأسئلة جديدة.');
+                        wrongAttempts = 0;
+                        setTimeout(startGame, 2000);
+                    }, 1000);
+                    return;
+                }
+
+                const questionIndex = questions[currentStage].findIndex(q => q.q === questionData.q);
+                questionsUsed.add(currentStage + questionIndex);
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < currentQuestionSet.length) {
+                        displayQuestion();
+                    } else {
+                        endStage();
+                    }
+                }, 2000);
+            };
+
+            window.endStage = () => {
+                const proceed = () => {
+                    if (currentStage === 'silver') {
+                        currentStage = 'gold';
+                        showStageIntro();
+                    } else if (currentStage === 'gold') {
+                        currentStage = 'diamond';
+                        showStageIntro();
+                    } else {
+                        showFinalScore();
+                    }
+                };
+                showRandomSurprise(proceed);
+            };
+
+            displayQuestion();
+        };
+
+        window.showFinalScore = () => {
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">النتيجة النهائية</div>
+                    <p class="text-xl mt-4">مجموع نقاطك هو: <span class="text-3xl font-bold text-yellow-400">${totalScore}</span></p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+            app.className = `container stage-silver`;
+        };
+
+        window.showChapterSelection = () => {
+            clearInterval(timerInterval);
+            currentChapterId = null;
+            app.innerHTML = `
+                <div class="flex flex-col items-center w-full p-8">
+                    <div class="flex items-center space-x-2 text-center mb-4">
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                        <h1 class="text-4xl font-bold text-blue-500">الموسوعة التعليمية في اجتماعيات الثالث متوسط</h1>
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-4">اختر فصلاً للعب</h1>
+                    <div class="chapter-grid">
+                        ${chapters.map(chapter => `
+                            <div class="chapter-card chapter-card-${chapter.id}" onclick="selectChapter(${chapter.id})">
+                                ${chapter.name}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            app.className = `container`;
+        };
+
+        window.selectChapter = (chapterId) => {
+            currentChapterId = chapterId;
+            loadQuestionsForChapter(chapterId);
+            const chapterName = chapters.find(c => c.id === chapterId).name;
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                    <h1 class="text-4xl font-bold mb-4">${chapterName}</h1>
+                    <p class="text-lg text-center mb-6" id="status-message">
+                        تم تحميل الأسئلة. اضغط على "ابدأ اللعبة" للمتابعة.
+                    </p>
+                    
+                    <div class="json-input-container w-full mt-8">
+                        <label for="json-file-input" class="block mb-2 text-white">تحميل أسئلة من ملف JSON لهذا الفصل:</label>
+                        <input type="file" id="json-file-input" accept=".json" class="w-full">
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 mt-6">
+                        <button id="btn-start-game" class="btn-start" onclick="startGame()">ابدأ التحدي</button>
+                        <button class="btn-start bg-blue-600 hover:bg-blue-700" onclick="startTrueFalseGame()">صح أم خطأ</button>
+                        <button class="btn-start bg-purple-600 hover:bg-purple-700" onclick="showEncyclopedia()">موسوعة الأسئلة والأجوبة</button>
+                        <button class="btn-start bg-green-600 hover:bg-green-700" onclick="startPuzzleGame()">تركيب الكلمات</button>
+                        <button class="btn-start bg-yellow-600 hover:bg-yellow-700" onclick="startMillionaireGame()">من سيربح المليون</button>
+                    </div>
+                    
+                    <button class="btn-back mt-4 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            app.className = `container`;
+            document.getElementById('json-file-input').addEventListener('change', handleJsonUpload);
+        };
+
+        window.showEncyclopedia = () => {
+            if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                showMessageModal("لا توجد أسئلة لعرضها في الموسوعة. يرجى تحميل ملف JSON أولاً.");
+                return;
+            }
+            encyclopediaQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            encyclopediaIndex = 0;
+            displayEncyclopediaQuestion();
+        };
+
+        const displayEncyclopediaQuestion = () => {
+            if (encyclopediaQuestions.length === 0) {
+                showMessageModal("لا توجد أسئلة في هذا الفصل.");
+                showChapterSelection();
+                return;
+            }
+            const q = encyclopediaQuestions[encyclopediaIndex];
+            const stageData = stages[q.stage];
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 rounded-lg w-full">
+                    <h1 class="text-2xl font-bold mb-2 text-center">السؤال ${encyclopediaIndex + 1} من ${encyclopediaQuestions.length}</h1>
+                    <p class="text-lg text-gray-400 mb-4">${stageData.title}</p>
+                    <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right">
+                        <p class="text-xl font-semibold mb-4">${q.q}</p>
+                        <p class="text-lg font-medium text-green-400">الإجابة: <span class="text-white">${q.correct}</span></p>
+                    </div>
+                    <div class="flex justify-between w-full mt-6 space-x-4">
+                        <button id="prevBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="prevQuestion()">السابق</button>
+                        <button id="nextBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="nextQuestion()">التالي</button>
+                    </div>
+                    <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            
+            document.getElementById('prevBtn').disabled = encyclopediaIndex === 0;
+            document.getElementById('nextBtn').disabled = encyclopediaIndex === encyclopediaQuestions.length - 1;
+        };
+
+        window.nextQuestion = () => {
+            if (encyclopediaIndex < encyclopediaQuestions.length - 1) {
+                encyclopediaIndex++;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        window.prevQuestion = () => {
+            if (encyclopediaIndex > 0) {
+                encyclopediaIndex--;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        const loadQuestionsForChapter = (chapterId) => {
+            const chapterData = defaultQuestions.find(c => c.id === chapterId);
+            if (chapterData) {
+                questions.silver = chapterData.silver;
+                questions.gold = chapterData.gold;
+                questions.diamond = chapterData.diamond;
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'تم تحميل الأسئلة الافتراضية للفصل.';
+                }
+            } else {
+                questions = { silver: [], gold: [], diamond: [] };
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'لا توجد أسئلة لهذا الفصل. يمكنك رفع أسئلة جديدة.';
+                }
+            }
+            
+            const localStorageKey = `questions_chapter_${chapterId}`;
+            const localQuestions = localStorage.getItem(localStorageKey);
+            
+            if (localQuestions) {
+                try {
+                    questions = JSON.parse(localQuestions);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'تم تحميل الأسئلة من الذاكرة المحلية بنجاح.';
+                    }
+                } catch (e) {
+                    console.error("Error parsing localStorage data, using default questions.", e);
+                    localStorage.removeItem(localStorageKey);
+                    questions = defaultQuestions.find(c => c.id === chapterId);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'حدث خطأ في تحميل الأسئلة. سيتم استخدام الأسئلة الافتراضية.';
+                    }
+                }
+            }
+        };
+
+        window.handleJsonUpload = (event) => {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (!json.silver || !json.gold || !json.diamond) {
+                        showMessageModal('الملف غير صالح. يرجى التأكد من أنه يحتوي على مراحل "silver", "gold", و"diamond".');
+                        return;
+                    }
+                    
+                    questions.silver = json.silver;
+                    questions.gold = json.gold;
+                    questions.diamond = json.diamond;
+                    const localStorageKey = `questions_chapter_${currentChapterId || 'new'}`;
+                    localStorage.setItem(localStorageKey, JSON.stringify(questions));
+                    showMessageModal('تم تحميل الأسئلة وحفظها في جهازك بنجاح!');
+                    
+                    if (currentChapterId) {
+                        selectChapter(currentChapterId);
+                    }
+                } catch (error) {
+                    showMessageModal('حدث خطأ في قراءة ملف JSON. يرجى التأكد من أن التنسيق صحيح.');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.startMillionaireGame = () => {
+            if (!currentChapterId) {
+                showMessageModal("الرجاء اختيار فصل أولاً!");
+                return;
+            }
+            const allQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            
+            if (allQuestions.length < 15) {
+                showMessageModal("يجب أن يحتوي الفصل على 15 سؤالاً على الأقل لبدء هذه المسابقة.");
+                return;
+            }
+
+            millionaireQuestions = shuffleArray(allQuestions).slice(0, 15);
+            millionaireQuestionIndex = 0;
+            millionaireCurrentAmount = 0;
+            safeAmount = 0;
+            used5050 = false;
+            usedCallFriend = false;
+            usedAudience = false;
+            isQuestionLocked = false;
+            displayMillionaireQuestion();
+        };
+
+        const displayMillionaireQuestion = () => {
+            if (millionaireQuestionIndex >= millionaireQuestions.length) {
+                endMillionaireGame("win");
+                return;
+            }
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const shuffledOptions = shuffleArray([...questionData.options]);
+            const questionNumber = millionaireQuestionIndex + 1;
+            millionaireCurrentAmount = parseInt(millionaireAmounts[millionaireQuestionIndex].replace(/,/g, ''));
+
+            app.innerHTML = `
+                <div class="millionaire-container flex-grow flex flex-col justify-between">
+                    <div class="flex justify-between items-center w-full mb-4">
+                        <div class="flex gap-4">
+                            <button id="help5050" class="millionaire-help-icon text-white ${used5050 ? 'used' : ''}">50:50</button>
+                            <button id="helpCall" class="millionaire-help-icon text-white ${usedCallFriend ? 'used' : ''}"><i class="fas fa-phone"></i></button>
+                            <button id="helpAudience" class="millionaire-help-icon text-white ${usedAudience ? 'used' : ''}"><i class="fas fa-users"></i></button>
+                        </div>
+                        <ul class="millionaire-level-list">
+                            ${millionaireAmounts.reverse().map((amount, index) => {
+                                const level = 15 - index;
+                                let className = '';
+                                if (questionNumber === level) className = 'bg-yellow-400 text-black font-bold';
+                                if (level === 5 || level === 10 || level === 15) className += ' border-b-2 border-white';
+                                return `<li class="${className}">${level}. ${amount}</li>`;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="millionaire-question-box">${questionData.q}</div>
+
+                    <div class="millionaire-options grid grid-cols-2 gap-4">
+                        ${shuffledOptions.map((option, index) => `
+                            <button id="option${index}" class="millionaire-option-btn text-white" data-answer="${option}">${option}</button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex justify-between items-center mt-6">
+                        <button id="withdrawBtn" class="btn-back bg-gray-600 hover:bg-gray-700">انسحاب</button>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                </div>
+            `;
+            
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const optionBtns = document.querySelectorAll('.millionaire-option-btn');
+
+            withdrawBtn.onclick = () => {
+                const finalAmount = millionaireQuestionIndex > 0 ? millionaireAmounts[millionaireQuestionIndex - 1] : "0";
+                endMillionaireGame("withdraw", finalAmount);
+            };
+
+            optionBtns.forEach(btn => {
+                btn.onclick = () => {
+                    handleMillionaireAnswer(btn.dataset.answer, questionData);
+                };
+            });
+            
+            // Help buttons
+            document.getElementById('help5050').onclick = use5050;
+            document.getElementById('helpCall').onclick = useCallFriend;
+            document.getElementById('helpAudience').onclick = useAudience;
+        };
+
+        const handleMillionaireAnswer = (userAnswer, questionData) => {
+            const isCorrect = userAnswer === questionData.correct;
+            const buttons = document.querySelectorAll('.millionaire-option-btn');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === questionData.correct) {
+                    button.classList.add('correct');
+                } else if (button.dataset.answer === userAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                playSound(soundCorrect);
+                if (millionaireQuestionIndex === 4 || millionaireQuestionIndex === 9 || millionaireQuestionIndex === 14) {
+                    safeAmount = millionaireAmounts[millionaireQuestionIndex];
+                }
+                setTimeout(() => {
+                    millionaireQuestionIndex++;
+                    displayMillionaireQuestion();
+                }, 2000);
+            } else {
+                playSound(soundIncorrect);
+                endMillionaireGame("lose");
+            }
+        };
+
+        const endMillionaireGame = (result, finalAmount = 0) => {
+            let message = "";
+            if (result === "win") {
+                message = "تهانينا! لقد ربحت مليون دولار!";
+            } else if (result === "lose") {
+                message = `للأسف، إجابتك خاطئة. المبلغ الذي حصلت عليه هو ${safeAmount} دولار.`;
+            } else if (result === "withdraw") {
+                message = `لقد انسحبت. مبلغك النهائي هو ${finalAmount} دولار.`;
+            }
+
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">نهاية اللعبة</div>
+                    <p class="text-xl mt-4">${message}</p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+        };
+
+        const use5050 = () => {
+            if (used5050) return;
+            used5050 = true;
+            document.getElementById('help5050').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = Array.from(document.querySelectorAll('.millionaire-option-btn'));
+            const correctOption = options.find(btn => btn.dataset.answer === questionData.correct);
+            const incorrectOptions = options.filter(btn => btn.dataset.answer !== questionData.correct);
+            
+            shuffleArray(incorrectOptions);
+            incorrectOptions[0].style.opacity = '0';
+            incorrectOptions[1].style.opacity = '0';
+        };
+
+        const useCallFriend = () => {
+            if (usedCallFriend) return;
+            usedCallFriend = true;
+            document.getElementById('helpCall').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = shuffleArray([...questionData.options]);
+            const correctOption = questionData.correct;
+            
+            const isCorrectGuess = Math.random() < 0.5;
+            let friendGuess;
+            if (isCorrectGuess) {
+                friendGuess = correctOption;
+            } else {
+                const wrongOptions = options.filter(opt => opt !== correctOption);
+                friendGuess = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+            }
+            
+            lifelineTitle.textContent = "الاتصال بصديق";
+            lifelineBody.innerHTML = `
+                <p>صديقك يقول: "أعتقد أن الإجابة الصحيحة هي: **${friendGuess}**."</p>
+                <p class="mt-2 text-sm text-gray-400">ملاحظة: الصديق قد لا يكون متأكداً بنسبة 100%.</p>
+            `;
+            lifelineModal.style.display = "block";
+        };
+
+        const useAudience = () => {
+            if (usedAudience) return;
+            usedAudience = true;
+            document.getElementById('helpAudience').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = [...questionData.options];
+            const correctOption = questionData.correct;
+            
+            let correctPercentage = 75;
+            if (Math.random() > 0.5) { // 50% chance to have a less helpful audience
+                correctPercentage = Math.floor(Math.random() * 20) + 40; // 40-60%
+            }
+            
+            const total = 100;
+            var remaining = total - correctPercentage;
+            let percentages = {};
+            
+            options.forEach(opt => {
+                if (opt === correctOption) {
+                    percentages[opt] = correctPercentage;
+                } else {
+                    var randomRemaining = Math.floor(Math.random() * remaining);
+                    percentages[opt] = randomRemaining;
+                    remaining -= randomRemaining;
+                }
+            });
+            
+            // Distribute remaining percentage to other options
+            const otherOptions = options.filter(opt => opt !== correctOption);
+            if (otherOptions.length > 0) {
+                percentages[otherOptions[0]] += remaining;
+            }
+
+            let chartHTML = '<ul class="text-right">';
+            options.forEach(opt => {
+                chartHTML += `
+                    <li class="mb-2">
+                        <span class="font-bold">${opt}:</span>
+                        <div class="h-4 bg-blue-500 rounded-md" style="width: ${percentages[opt]}%;"></div>
+                        <span class="text-sm">${percentages[opt]}%</span>
+                    </li>
+                `;
+            });
+            chartHTML += '</ul>';
+            
+            lifelineTitle.textContent = "رأي الجمهور";
+            lifelineBody.innerHTML = chartHTML;
+            lifelineModal.style.display = "block";
+        };
+        
+        showChapterSelection();
+    });
+</script>
+</body>
+</html>
